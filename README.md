@@ -228,7 +228,7 @@ and no vanilla capture has settled it yet. protocol-zig follows the schema
 
 - Event (65)
 
-Two narrower cases:
+Three narrower cases:
 
 - **InventorySlot container IDs** follow the schema (a fixed byte), while
   other implementations read a varint. The two encodings only differ at 128
