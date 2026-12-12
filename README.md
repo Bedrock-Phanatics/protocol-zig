@@ -227,17 +227,16 @@ and no vanilla capture has settled it yet. protocol-zig follows the schema
 `tools/differential/accepted-divergences.json`:
 
 - Event (65)
-- CraftingData molang descriptors (52), see below
 
 Two narrower cases:
 
 - **InventorySlot container IDs** follow the schema (a fixed byte), while
   other implementations read a varint. The two encodings only differ at 128
   and above.
-- **Crafting ingredients** are the one place protocol-zig departs from the
-  schema: its map form cannot express molang descriptors, so a hand-written
-  codec reads them the way PocketMine BedrockProtocol and CloudburstMC do.
-  gophertunnel reads a `tags` kind with an aux value instead.
+- **Crafting ingredients** use a hand-written codec that names each
+  descriptor kind. Its bytes are the schema's map form for every kind,
+  molang included as the `tags` key with an aux value, as gophertunnel
+  reads it.
 - **PlayerVideoCapture (324)** carries its payload union twice, as Mojang's
   docs list it. protocol-zig keeps both copies; gophertunnel keeps the last.
 
