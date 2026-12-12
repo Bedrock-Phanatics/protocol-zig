@@ -55,3 +55,31 @@ test "scalar typed fixtures round trip and reject truncation trailing data and s
         try std.testing.expectError(error.TrailingData, root.typed.decode(storage[0 .. wire.len + 1], .{}));
     }
 }
+
+// The same bytes are pinned in BedrockProtocol's tests/phpunit/WireLayoutTest.php
+test "golden packets shared with BedrockProtocol" {
+    const copy = [_]u8{ 0, 30, 0, 0, 0, 6 } ++ "Frame_".*;
+    const start = [_]u8{ 0xc4, 2 } ++ copy ++ copy;
+    const stop = [_]u8{ 0xc4, 2, 1, 1 };
+    const balanced = [_]u8{ 0x8f, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 };
+    for ([_][]const u8{ &start, &stop, &balanced }) |wire| {
+        const decoded = try root.typed.decode(wire, .{});
+        var out: [64]u8 = undefined;
+        var w = root.Writer.init(&out);
+        try root.typed.encode(&w, decoded);
+        try std.testing.expectEqualSlices(u8, wire, w.written());
+    }
+    const capture = (try root.typed.decode(&start, .{})).packet.player_video_capture;
+    try std.testing.expectEqual(@as(u32, 30), capture.action.start.frame_rate);
+    try std.testing.expectEqualStrings("Frame_", capture.leading_action.start.file_prefix);
+    try std.testing.expectEqual(.balanced, (try root.typed.decode(&balanced, .{})).packet.network_settings.sctp_recovery_profile);
+
+    var unknown = balanced;
+    unknown[unknown.len - 1] = 3;
+    try std.testing.expectError(error.InvalidValue, root.typed.decode(&unknown, .{}));
+    var out: [64]u8 = undefined;
+    var w = root.Writer.init(&out);
+    var settings = (try root.typed.decode(&balanced, .{})).packet.network_settings;
+    settings.sctp_recovery_profile = @fromBackingInt(3);
+    try std.testing.expectError(error.InvalidValue, root.typed.encode(&w, .{ .header = .{ .packet_id = 143 }, .packet = .{ .network_settings = settings } }));
+}

@@ -5319,7 +5319,12 @@
           "wire": "SCTP Recovery Profile",
           "type": {
             "kind": "ref",
-            "ref": "SctpRecoveryProfile"
+            "ref": "SctpRecoveryProfile",
+            "allowed": [
+              0,
+              1,
+              2
+            ]
           }
         }
       ]

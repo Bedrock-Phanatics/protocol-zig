@@ -23,6 +23,10 @@ pub const Packet = struct {
         value.client_throttle_threshold = try r.readU8();
         value.client_throttle_scalar = try r.readF32();
         value.sctp_recovery_profile = try SctpRecoveryProfile.decode(r);
+        switch (value.sctp_recovery_profile) {
+            .default, .fast, .balanced => {},
+            else => return error.InvalidValue,
+        }
         return value;
     }
 
@@ -32,6 +36,10 @@ pub const Packet = struct {
         try w.writeBool(self.client_throttle_enabled);
         try w.writeU8(self.client_throttle_threshold);
         try w.writeF32(self.client_throttle_scalar);
+        switch (self.sctp_recovery_profile) {
+            .default, .fast, .balanced => {},
+            else => return error.InvalidValue,
+        }
         try self.sctp_recovery_profile.encode(w);
     }
 };

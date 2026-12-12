@@ -1189,6 +1189,21 @@
           "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
         }
       ]
+    },
+    "NetworkSettings.sctp_recovery_profile": {
+      "enforce": true,
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "reason": "Enforced: clients reject a NetworkSettings whose recovery profile is missing or unknown, so decoding one would accept a packet no client takes.",
+      "evidence": [
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/developer_notes/us_1719188.md",
+          "summary": "Default = 0, Fast = 1, Balanced = 2; packets with missing or unknown values are rejected."
+        }
+      ]
     }
   },
   "patterns": {
