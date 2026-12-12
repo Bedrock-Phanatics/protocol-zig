@@ -236,7 +236,8 @@ Three narrower cases:
 - **Crafting ingredients** use a hand-written codec that names each
   descriptor kind. Its bytes are the schema's map form for every kind,
   molang included as the `tags` key with an aux value, as gophertunnel
-  reads it.
+  reads it. CloudburstMC Protocol reads molang under a `molang` key with
+  an i16 version and no aux value; no capture settles which is right.
 - **PlayerVideoCapture (324)** carries its payload union twice, as Mojang's
   docs list it. protocol-zig keeps both copies; gophertunnel keeps the last.
 

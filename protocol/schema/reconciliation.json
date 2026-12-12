@@ -1710,7 +1710,7 @@
         "Aux Value",
         "Stack Size"
       ],
-      "reason": "The manifest models the descriptor as a string-to-string map followed by an aux value, which is byte-identical to the kind-tagged descriptor for every kind, molang included as its \"tags\" key. The custom codec keeps those bytes and names the kinds, and a map with more than one entry is rejected.",
+      "reason": "The manifest models the descriptor as a string-to-string map followed by an aux value, which is byte-identical to the kind-tagged descriptor for every kind, molang included as its \"tags\" key, as gophertunnel reads it; Cloudburst's conflicting reading is unresolved. The custom codec keeps those bytes and names the kinds, and a map with more than one entry is rejected.",
       "evidence": [
         {
           "locator": "https://github.com/cinnabar-mc/protocolgen/blob/d975f478/generated/1.26.70/manifest.json",
@@ -1719,6 +1719,10 @@
         {
           "locator": "https://github.com/Sandertv/gophertunnel/blob/cd60f72a0082432c58772131becb78b4bfe57de1/minecraft/protocol/reader.go#L365",
           "summary": "Since a09ec7a, Reader.ItemDescriptorCount reads the molang kind as \"tags\" with an expression string and a zigzag aux value, as every other named kind."
+        },
+        {
+          "locator": "https://github.com/CloudburstMC/Protocol/blob/e0d11c21dec53401e128a65444f535a488d23992/bedrock-codec/src/main/java/org/cloudburstmc/protocol/bedrock/codec/v2168/BedrockCodecHelper_v2168.java#L947",
+          "summary": "Conflicts: reads the molang kind under a \"molang\" key as an expression string and an i16 version with no aux value; the name and item_tag kinds match the map form. No capture settles which one the client sends."
         }
       ]
     }
