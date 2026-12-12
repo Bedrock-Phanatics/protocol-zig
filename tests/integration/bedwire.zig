@@ -67,6 +67,7 @@ test "current and external profiles drive real Bedwire sessions" {
                 .client_throttle_enabled = false,
                 .client_throttle_threshold = 0,
                 .client_throttle_scalar = 0,
+                .sctp_recovery_profile = .default,
             } } },
         });
         const settings_frame = try server.encodeOne(writer.written());
