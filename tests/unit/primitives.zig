@@ -148,3 +148,21 @@ fn fuzzParser(_: void, smith: *std.testing.Smith) !void {
     try std.testing.expect(r.cursor <= r.input.len);
     _ = root.packet.decode(bytes[0..len], r.limits) catch {};
 }
+
+test "bitsets whose width fills every varint byte keep the top bit and reject an extra byte" {
+    inline for (.{ 131, 133 }) |bits| {
+        const B = root.Bitset(bits);
+        var storage: [24]u8 = undefined;
+        var writer = root.Writer.init(&storage);
+        const full: B = .{ .value = std.math.maxInt(@FieldType(B, "value")) };
+        try full.encode(&writer);
+        var reader = try root.Reader.init(writer.written(), .{});
+        try std.testing.expectEqual(full.value, (try B.decode(&reader)).value);
+        try reader.finish();
+
+        var long = @as([20]u8, @splat(0xff));
+        long[19] = 0x01;
+        var overflow = try root.Reader.init(&long, .{});
+        try std.testing.expectError(error.VarIntOverflow, B.decode(&overflow));
+    }
+}
