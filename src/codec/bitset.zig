@@ -29,7 +29,9 @@ pub fn Bitset(comptime bits: u16) type {
                 value |= @as(Wide, byte & 0x7f) << @intCast(i * 7);
                 if (byte & 0x80 == 0) {
                     if (i != 0 and byte == 0) return error.NonCanonicalVarInt;
-                    if (value >> bits != 0) return error.VarIntOverflow;
+                    if (comptime bits < max_bytes * 7) {
+                        if (value >> bits != 0) return error.VarIntOverflow;
+                    }
                     return .{ .value = @intCast(value) };
                 }
             }
