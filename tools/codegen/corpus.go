@@ -574,9 +574,9 @@ func (sm *sampler) custom(name string) {
 			sm.zigzag32(int32(sm.rng.IntN(32768)))
 		case 2:
 			sm.buf.WriteByte(1)
-			sm.str("molang")
+			sm.str("tags")
 			sm.str("query.any_tag('minecraft:planks')")
-			_ = binary.Write(&sm.buf, binary.LittleEndian, int16(sm.rng.IntN(20)))
+			sm.zigzag32(32767)
 		case 3:
 			sm.buf.WriteByte(1)
 			sm.str("item_tag")

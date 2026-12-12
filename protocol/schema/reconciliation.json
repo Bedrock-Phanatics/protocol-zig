@@ -1695,19 +1695,15 @@
         "Aux Value",
         "Stack Size"
       ],
-      "reason": "The manifest models the descriptor as a string-to-string map followed by an aux value. That is byte-identical to the kind-tagged descriptor for empty, item name and item tag descriptors, but a molang descriptor carries an i16 version instead of the aux value, which the map form cannot express. The custom codec keeps the manifest bytes for the first three kinds and reads molang as both maintained implementations do.",
+      "reason": "The manifest models the descriptor as a string-to-string map followed by an aux value, which is byte-identical to the kind-tagged descriptor for every kind, molang included as its \"tags\" key. The custom codec keeps those bytes and names the kinds, and a map with more than one entry is rejected.",
       "evidence": [
         {
-          "locator": "https://github.com/Sandertv/gophertunnel/blob/e75d578f7dd986712ab5e2e15b0c3eec93e4ff6a/minecraft/protocol/reader.go",
-          "summary": "Reader.ItemDescriptorCount reads a var_u32 (0 invalid with aux, 1 named), a kind name string (name, molang, item_tag), the kind payload, and a zigzag count; molang is an expression string and an i16 version with no aux."
+          "locator": "https://github.com/cinnabar-mc/protocolgen/blob/d975f478/generated/1.26.70/manifest.json",
+          "summary": "cerealizer<RecipeIngredient>::SerializedData, from the Endstone dump of the game, is a var_u32-counted string-to-string map, a zigzag i32 aux value and a zigzag i32 stack size; no descriptor carries an i16."
         },
         {
-          "locator": "https://github.com/CloudburstMC/Protocol/blob/989332f6d4c2a93cf41212c9ba1b5dd14b00f693/bedrock-codec/src/main/java/org/cloudburstmc/protocol/bedrock/codec/v2168/BedrockCodecHelper_v2168.java#L912",
-          "summary": "readItemDescriptor reads the same kind name string and payloads, including readShortLE for the molang version, for protocols 2168 and later."
-        },
-        {
-          "locator": "https://github.com/cinnabar-mc/protocolgen/blob/4e9dc032f2e3a1cf9ef4e35393af696988dfbb07/docs/automation-readiness.md",
-          "summary": "Divergence 52: the map is byte-identical for default and invalid descriptors and a string-discriminated descriptor is not expressible in the manifest claim format."
+          "locator": "https://github.com/Sandertv/gophertunnel/blob/cd60f72a0082432c58772131becb78b4bfe57de1/minecraft/protocol/reader.go#L365",
+          "summary": "Since a09ec7a, Reader.ItemDescriptorCount reads the molang kind as \"tags\" with an expression string and a zigzag aux value, as every other named kind."
         }
       ]
     }

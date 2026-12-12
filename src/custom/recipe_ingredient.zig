@@ -1,8 +1,7 @@
 //! The protocol schema models the descriptor as a string-to-string map followed
-//! by an aux value. That is byte-identical to this codec for empty, item-name
-//! and item-tag descriptors; a molang descriptor instead carries an i16 version
-//! and no aux value, as gophertunnel and CloudburstMC read it. See the
-//! `custom_types` decision in protocol/schema/reconciliation.json.
+//! by an aux value. This codec is byte-identical to it for every kind, and names
+//! the kinds by their map key; molang is the "tags" key. See the `custom_types`
+//! decision in protocol/schema/reconciliation.json.
 const std = @import("std");
 const codec = @import("../codec/support.zig");
 const Reader = codec.Reader;
@@ -16,11 +15,11 @@ pub const RecipeIngredient = struct {
     pub const Descriptor = union(enum) {
         empty: struct { aux: i32 },
         item: struct { name: []const u8, aux: i32 },
-        molang: struct { expression: []const u8, version: i16 },
+        molang: struct { expression: []const u8, aux: i32 },
         item_tag: struct { tag: []const u8, aux: i32 },
     };
 
-    const names = .{ .item = "name", .molang = "molang", .item_tag = "item_tag" };
+    const names = .{ .item = "name", .molang = "tags", .item_tag = "item_tag" };
 
     pub fn decode(r: *Reader) DecodeError!RecipeIngredient {
         var value: RecipeIngredient = undefined;
@@ -31,7 +30,7 @@ pub const RecipeIngredient = struct {
                 if (std.mem.eql(u8, kind, names.item)) {
                     value.descriptor = .{ .item = .{ .name = try r.readString(), .aux = try r.readVarI32() } };
                 } else if (std.mem.eql(u8, kind, names.molang)) {
-                    value.descriptor = .{ .molang = .{ .expression = try r.readString(), .version = try r.readI16() } };
+                    value.descriptor = .{ .molang = .{ .expression = try r.readString(), .aux = try r.readVarI32() } };
                 } else if (std.mem.eql(u8, kind, names.item_tag)) {
                     value.descriptor = .{ .item_tag = .{ .tag = try r.readString(), .aux = try r.readVarI32() } };
                 } else return error.InvalidEnum;
@@ -60,7 +59,7 @@ pub const RecipeIngredient = struct {
                 try w.writeVarU32(1);
                 try w.writeString(names.molang);
                 try w.writeString(d.expression);
-                try w.writeI16(d.version);
+                try w.writeVarI32(d.aux);
             },
             .item_tag => |d| {
                 try w.writeVarU32(1);
@@ -80,7 +79,7 @@ test "recipe ingredient descriptors round trip and match the schema map bytes" {
         &.{ 0, 0x80, 0x80, 0x04, 2 }, // empty, aux 32768 (unbounded upstream), count 1
         &([_]u8{ 1, 4 } ++ "name".* ++ [_]u8{3} ++ "abc".* ++ [_]u8{ 0, 4 }), // {"name": "abc"}, aux 0, count 2
         &([_]u8{ 1, 8 } ++ "item_tag".* ++ [_]u8{ 1, 't', 0xfe, 0xff, 0x03, 0 }), // {"item_tag": "t"}, aux 32767, count 0
-        &([_]u8{ 1, 6 } ++ "molang".* ++ [_]u8{ 1, 'q', 12, 0, 2 }),
+        &([_]u8{ 1, 4 } ++ "tags".* ++ [_]u8{ 1, 'q', 0xfe, 0xff, 0x03, 2 }), // {"tags": "q"}, aux 32767, count 1, as BedrockProtocol pins it
     };
     for (cases) |bytes| {
         var r: Reader = .{ .input = bytes, .limits = .{} };
@@ -94,11 +93,14 @@ test "recipe ingredient descriptors round trip and match the schema map bytes" {
     var molang: Reader = .{ .input = cases[4], .limits = .{} };
     const m = (try RecipeIngredient.decode(&molang)).descriptor.molang;
     try std.testing.expectEqualStrings("q", m.expression);
-    try std.testing.expectEqual(@as(i16, 12), m.version);
+    try std.testing.expectEqual(@as(i32, 32767), m.aux);
     var tag: Reader = .{ .input = cases[3], .limits = .{} };
     try std.testing.expectEqual(@as(i32, 32767), (try RecipeIngredient.decode(&tag)).descriptor.item_tag.aux);
     var unknown: Reader = .{ .input = &([_]u8{ 1, 3 } ++ "tag".* ++ [_]u8{ 0, 0 }), .limits = .{} };
     try std.testing.expectError(error.InvalidEnum, RecipeIngredient.decode(&unknown));
+    // The molang version item stack requests carry is not part of a recipe ingredient
+    var versioned: Reader = .{ .input = &([_]u8{ 1, 6 } ++ "molang".* ++ [_]u8{ 1, 'q', 12, 0, 2 }), .limits = .{} };
+    try std.testing.expectError(error.InvalidEnum, RecipeIngredient.decode(&versioned));
     var many: Reader = .{ .input = &.{ 2, 0 }, .limits = .{} };
     try std.testing.expectError(error.InvalidEnum, RecipeIngredient.decode(&many));
 }
