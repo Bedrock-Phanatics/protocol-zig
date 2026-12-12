@@ -44,6 +44,12 @@ pub const AudioSound = struct {
     bypass_listener_range_check: bool,
     server_sound_handle: ?u64,
     playback_position_seconds: ?f32,
+    start_delay_seconds: ?f32,
+    attach_options: ?u64,
+
+    pub const actor_refs = .{
+        .attach_options = codec.ActorRef.runtime,
+    };
 
     pub fn decode(r: *Reader) DecodeError!AudioSound {
         var value: AudioSound = undefined;
@@ -55,6 +61,8 @@ pub const AudioSound = struct {
         value.bypass_listener_range_check = try r.readBool();
         value.server_sound_handle = if (try r.readBool()) try r.readU64() else null;
         value.playback_position_seconds = if (try r.readBool()) try r.readF32() else null;
+        value.start_delay_seconds = if (try r.readBool()) try r.readF32() else null;
+        value.attach_options = if (try r.readBool()) try r.readVarU64() else null;
         return value;
     }
 
@@ -72,6 +80,14 @@ pub const AudioSound = struct {
         try w.writeBool(self.playback_position_seconds != null);
         if (self.playback_position_seconds) |present| {
             try w.writeF32(present);
+        }
+        try w.writeBool(self.start_delay_seconds != null);
+        if (self.start_delay_seconds) |present| {
+            try w.writeF32(present);
+        }
+        try w.writeBool(self.attach_options != null);
+        if (self.attach_options) |present| {
+            try w.writeVarU64(present);
         }
     }
 };

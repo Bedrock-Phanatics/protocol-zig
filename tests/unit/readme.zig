@@ -60,7 +60,7 @@ test "README: lists" {
         .texture_pack_list = .init(&packs),
         .base_game_version = "*",
         .experiments = .{ .toggles = .empty, .experiments_ever_toggled = false },
-        .include_editor_packs = false,
+        .editor_pack_types = .none,
     };
     var it = stack.texture_pack_list.iterator();
     while (try it.next()) |pack| try std.testing.expectEqualStrings("1.0.0", pack.version);

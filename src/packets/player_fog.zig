@@ -14,12 +14,14 @@ pub const Packet = struct {
         var value: Packet = undefined;
         value.fog_stack = blk: {
             const count = try r.readCount(.var_u32);
+            if (count > 16) return codec.failure.invalid("PlayerFog.fog_stack", count, 16);
             break :blk try codec.List([]const u8, codec.Prim(.string)).decode(r, count);
         };
         return value;
     }
 
     pub fn encode(self: Packet, w: anytype) EncodeError!void {
+        if (self.fog_stack.len > 16) return codec.failure.invalid("PlayerFog.fog_stack", self.fog_stack.len, 16);
         try w.writeCount(.var_u32, self.fog_stack.len);
         try self.fog_stack.encode(w);
     }

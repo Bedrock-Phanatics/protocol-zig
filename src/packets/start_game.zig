@@ -425,6 +425,7 @@ pub const ServerConfigurationJoinInfo = struct {
     gathering: ?types.GatheringJoinInfo,
     client_store_entry_point: ?types.StoreEntryPointInfo,
     presence: ??[]const u8,
+    managed_chat: ?bool,
 
     pub fn decode(r: *Reader) DecodeError!ServerConfigurationJoinInfo {
         var value: ServerConfigurationJoinInfo = undefined;
@@ -442,6 +443,7 @@ pub const ServerConfigurationJoinInfo = struct {
             }
             value.presence = present;
         }
+        value.managed_chat = if (try r.readBool()) try r.readBool() else null;
         return value;
     }
 
@@ -461,6 +463,10 @@ pub const ServerConfigurationJoinInfo = struct {
                 if (present1.len > 50) return codec.failure.invalid("ServerConfigurationJoinInfo.presence", present1.len, 50);
                 try w.writeString(present1);
             }
+        }
+        try w.writeBool(self.managed_chat != null);
+        if (self.managed_chat) |present| {
+            try w.writeBool(present);
         }
     }
 };

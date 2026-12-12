@@ -75,10 +75,11 @@ pub const ContainerEnumName = enum(u8) {
     recipefoodcontainer = 64,
     recipeblockscontainer = 65,
     recipefurnaceitemscontainer = 66,
-    reserved_container_a = 67,
-    reserved_container_b = 68,
-    reserved_container_c = 69,
-    reserved_container_d = 70,
+    disc_press_block_container = 67,
+    disc_press_dye_container = 68,
+    disc_press_disc_container = 69,
+    disc_press_result_preview_container = 70,
+    virtual_container = 71,
     _,
 
     pub fn decode(r: *Reader) DecodeError!ContainerEnumName {

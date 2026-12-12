@@ -70,13 +70,11 @@ pub const PacketDefinitionsEntry = struct {
     pub fn decode(r: *Reader) DecodeError!PacketDefinitionsEntry {
         var value: PacketDefinitionsEntry = undefined;
         value.key = try r.readString();
-        if (value.key.len > 256) return codec.failure.invalid("PacketDefinitionsEntry.key", value.key.len, 256);
         value.value = try DimensionDefinitionGroupDimensionDefinition.decode(r);
         return value;
     }
 
     pub fn encode(self: PacketDefinitionsEntry, w: anytype) EncodeError!void {
-        if (self.key.len > 256) return codec.failure.invalid("PacketDefinitionsEntry.key", self.key.len, 256);
         try w.writeString(self.key);
         try self.value.encode(w);
     }

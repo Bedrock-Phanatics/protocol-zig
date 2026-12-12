@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "target": {
-    "minecraft_version": "1.26.60",
-    "protocol_version": 2225
+    "minecraft_version": "1.26.70",
+    "protocol_version": 2259
   },
   "manifest": {
     "repository": "https://github.com/cinnabar-mc/protocolgen",
-    "revision": "cb7319a9e6275dfe7739e780c10d7bcf3e292c44",
-    "path": "generated/1.26.60",
+    "revision": "d975f478d8163051c4d28b4d0aafc976b5e46674",
+    "path": "generated/1.26.70",
     "files": {
-      "manifest.json": "sha256:44bb0819bd92c863eb6050309e3c78b275fb5a1e3ce4369c97f07e62c44e2732",
-      "naming.json": "sha256:8b8bc1c0bdd19518a05bafae1285d66b2601732553399195c65fe0a24bc58ff1",
-      "domains.json": "sha256:f31411dc01a0198204874981bf09acd1764558c15d6c17a954c1413dcf5e9f1a"
+      "manifest.json": "sha256:723e3305f5809e9f209323f5576101ec116d544dad466a59cafe4a9c0e9567ec",
+      "naming.json": "sha256:2f162555b2b177e35153f2024e30db3e47625874924a36bc2ad8a41e6aa34fa8",
+      "domains.json": "sha256:c6938ec002965efd6174a5459dbbcd9abc2098e901f3d9144eb8b0af485bf897"
     }
   },
   "evidence_sources": [
@@ -263,8 +263,6 @@
     "162": "ItemRegistry",
     "164": "ClientBoundDebugRenderer",
     "165": "SyncActorProperty",
-    "166": "AddVolumeEntity",
-    "167": "RemoveVolumeEntity",
     "168": "SimulationType",
     "169": "NPCDialogue",
     "170": "EducationResourceURI",
@@ -521,9 +519,13 @@
     "SerializedSkin": "SerializedSkinRef",
     "anon:ClientboundUpdateSoundDataEvent": "SoundDataEvent",
     "anon:EasEnvironmentAttributeDataPayloadConstant": "EnvironmentAttributeValue",
-    "ItemStackRequestCereal::CraftDiscPressActionData": "CraftDiscPressStackRequestAction"
+    "ItemStackRequestCereal::CraftDiscPressActionData": "CraftDiscPressStackRequestAction",
+    "anon:PlayerVideoCaptureLeadingAction": "PlayerVideoCaptureAction"
   },
-  "field_names": {},
+  "field_names": {
+    "PlayerVideoCapture.Start Video Capture": "leading_action",
+    "PlayerVideoCapture.Stop Video Capture": "action"
+  },
   "enum_restrictions": {
     "PlayerListAddEntry.action": {
       "enforce": true,
@@ -1066,6 +1068,125 @@
         {
           "locator": "https://github.com/CloudburstMC/Protocol/blob/989332f6d4c2a93cf41212c9ba1b5dd14b00f693/bedrock-codec/src/main/java/org/cloudburstmc/protocol/bedrock/codec/v2168/BedrockCodecHelper_v2168.java",
           "summary": "The 2168+ helper writes the variant index followed by the matching action type ordinal byte."
+        }
+      ]
+    },
+    "SoundDataEvent.stop": {
+      "enforce": true,
+      "values": [
+        0
+      ],
+      "reason": "Enforced: the enum is repeated inside a union variant, so the subset is a wire invariant tied to the variant tag.",
+      "evidence": [
+        {
+          "locator": "https://github.com/pmmp/BedrockProtocol/blob/b524414e244d6e1cf6c5ab3006614fcf8d6d9a28/src/types/sound/SoundDataEvent.php",
+          "summary": "SoundDataEvent::read reads the var_u32 variant index and then the u8 SoundDataEventType, and rejects the event when they differ."
+        },
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/json/ClientboundUpdateSoundDataPacketPayload.json",
+          "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
+        }
+      ]
+    },
+    "SoundDataEventSetVolume.type": {
+      "enforce": true,
+      "values": [
+        1
+      ],
+      "reason": "Enforced: the enum is repeated inside a union variant, so the subset is a wire invariant tied to the variant tag.",
+      "evidence": [
+        {
+          "locator": "https://github.com/pmmp/BedrockProtocol/blob/b524414e244d6e1cf6c5ab3006614fcf8d6d9a28/src/types/sound/SoundDataEvent.php",
+          "summary": "SoundDataEvent::read reads the var_u32 variant index and then the u8 SoundDataEventType, and rejects the event when they differ."
+        },
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/json/ClientboundUpdateSoundDataPacketPayload.json",
+          "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
+        }
+      ]
+    },
+    "SoundDataEventSetPitch.type": {
+      "enforce": true,
+      "values": [
+        2
+      ],
+      "reason": "Enforced: the enum is repeated inside a union variant, so the subset is a wire invariant tied to the variant tag.",
+      "evidence": [
+        {
+          "locator": "https://github.com/pmmp/BedrockProtocol/blob/b524414e244d6e1cf6c5ab3006614fcf8d6d9a28/src/types/sound/SoundDataEvent.php",
+          "summary": "SoundDataEvent::read reads the var_u32 variant index and then the u8 SoundDataEventType, and rejects the event when they differ."
+        },
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/json/ClientboundUpdateSoundDataPacketPayload.json",
+          "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
+        }
+      ]
+    },
+    "SoundDataEventFade.type": {
+      "enforce": true,
+      "values": [
+        3
+      ],
+      "reason": "Enforced: the enum is repeated inside a union variant, so the subset is a wire invariant tied to the variant tag.",
+      "evidence": [
+        {
+          "locator": "https://github.com/pmmp/BedrockProtocol/blob/b524414e244d6e1cf6c5ab3006614fcf8d6d9a28/src/types/sound/SoundDataEvent.php",
+          "summary": "SoundDataEvent::read reads the var_u32 variant index and then the u8 SoundDataEventType, and rejects the event when they differ."
+        },
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/json/ClientboundUpdateSoundDataPacketPayload.json",
+          "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
+        }
+      ]
+    },
+    "SoundDataEventSeekTo.type": {
+      "enforce": true,
+      "values": [
+        4
+      ],
+      "reason": "Enforced: the enum is repeated inside a union variant, so the subset is a wire invariant tied to the variant tag.",
+      "evidence": [
+        {
+          "locator": "https://github.com/pmmp/BedrockProtocol/blob/b524414e244d6e1cf6c5ab3006614fcf8d6d9a28/src/types/sound/SoundDataEvent.php",
+          "summary": "SoundDataEvent::read reads the var_u32 variant index and then the u8 SoundDataEventType, and rejects the event when they differ."
+        },
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/json/ClientboundUpdateSoundDataPacketPayload.json",
+          "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
+        }
+      ]
+    },
+    "SoundDataEvent.pause": {
+      "enforce": true,
+      "values": [
+        5
+      ],
+      "reason": "Enforced: the enum is repeated inside a union variant, so the subset is a wire invariant tied to the variant tag.",
+      "evidence": [
+        {
+          "locator": "https://github.com/pmmp/BedrockProtocol/blob/b524414e244d6e1cf6c5ab3006614fcf8d6d9a28/src/types/sound/SoundDataEvent.php",
+          "summary": "SoundDataEvent::read reads the var_u32 variant index and then the u8 SoundDataEventType, and rejects the event when they differ."
+        },
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/json/ClientboundUpdateSoundDataPacketPayload.json",
+          "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
+        }
+      ]
+    },
+    "SoundDataEvent.resume": {
+      "enforce": true,
+      "values": [
+        6
+      ],
+      "reason": "Enforced: the enum is repeated inside a union variant, so the subset is a wire invariant tied to the variant tag.",
+      "evidence": [
+        {
+          "locator": "https://github.com/pmmp/BedrockProtocol/blob/b524414e244d6e1cf6c5ab3006614fcf8d6d9a28/src/types/sound/SoundDataEvent.php",
+          "summary": "SoundDataEvent::read reads the var_u32 variant index and then the u8 SoundDataEventType, and rejects the event when they differ."
+        },
+        {
+          "locator": "https://github.com/Mojang/bedrock-protocol-docs/blob/c4d38cbc/json/ClientboundUpdateSoundDataPacketPayload.json",
+          "summary": "Event is a uint32-controlled oneOf whose leading Type tag selects the alternative."
         }
       ]
     }

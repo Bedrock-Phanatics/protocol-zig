@@ -36,6 +36,7 @@ pub const Packet = struct {
         value.avg_unaccounted_time_percent = try r.readF32();
         value.memory_category_values = blk: {
             const count = try r.readCount(.var_u32);
+            if (count > 111) return codec.failure.invalid("ServerBoundDiagnostics.memory_category_values", count, 111);
             break :blk try codec.List(MemoryCategoryCounter, MemoryCategoryCounter).decode(r, count);
         };
         value.entity_diagnostics = blk: {
@@ -57,6 +58,7 @@ pub const Packet = struct {
         }
         value.whisker_scopes = blk: {
             const count = try r.readCount(.var_u32);
+            if (count > 33) return codec.failure.invalid("ServerBoundDiagnostics.whisker_scopes", count, 33);
             break :blk try codec.List(WhiskerScopeDataSummary, WhiskerScopeDataSummary).decode(r, count);
         };
         return value;
@@ -72,6 +74,7 @@ pub const Packet = struct {
         try w.writeF32(self.avg_end_frame_time_ms);
         try w.writeF32(self.avg_remainder_time_percent);
         try w.writeF32(self.avg_unaccounted_time_percent);
+        if (self.memory_category_values.len > 111) return codec.failure.invalid("ServerBoundDiagnostics.memory_category_values", self.memory_category_values.len, 111);
         try w.writeCount(.var_u32, self.memory_category_values.len);
         try self.memory_category_values.encode(w);
         try w.writeCount(.var_u32, self.entity_diagnostics.len);
@@ -83,6 +86,7 @@ pub const Packet = struct {
             try w.writeCount(.var_u32, present.len);
             try present.encode(w);
         }
+        if (self.whisker_scopes.len > 33) return codec.failure.invalid("ServerBoundDiagnostics.whisker_scopes", self.whisker_scopes.len, 33);
         try w.writeCount(.var_u32, self.whisker_scopes.len);
         try self.whisker_scopes.encode(w);
     }

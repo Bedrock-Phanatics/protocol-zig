@@ -104,7 +104,7 @@ test "caller-built lists encode their items and match decoded wire lists" {
         .texture_pack_list = .init(&packs),
         .base_game_version = "",
         .experiments = .{ .toggles = .init(&toggles), .experiments_ever_toggled = false },
-        .include_editor_packs = false,
+        .editor_pack_types = .none,
     } } };
     var output: [64]u8 = undefined;
     var w = root.Writer.init(&output);

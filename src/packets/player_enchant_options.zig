@@ -27,71 +27,14 @@ pub const Packet = struct {
     }
 };
 
-/// Wire type `Enchant::Type`.
-pub const EnchantType = enum(u8) {
-    protection = 0,
-    fireprotection = 1,
-    featherfalling = 2,
-    blastprotection = 3,
-    projectileprotection = 4,
-    thorns = 5,
-    respiration = 6,
-    depthstrider = 7,
-    aquaaffinity = 8,
-    sharpness = 9,
-    smite = 10,
-    baneofarthropods = 11,
-    knockback = 12,
-    fireaspect = 13,
-    looting = 14,
-    efficiency = 15,
-    silktouch = 16,
-    unbreaking = 17,
-    fortune = 18,
-    power = 19,
-    punch = 20,
-    flame = 21,
-    infinity = 22,
-    luckofthesea = 23,
-    lure = 24,
-    frostwalker = 25,
-    mending = 26,
-    curseofbinding = 27,
-    curseofvanishing = 28,
-    impaling = 29,
-    riptide = 30,
-    loyalty = 31,
-    channeling = 32,
-    multishot = 33,
-    piercing = 34,
-    quickcharge = 35,
-    soulspeed = 36,
-    swiftsneak = 37,
-    windburst = 38,
-    density = 39,
-    breach = 40,
-    lunge = 41,
-    numenchantments = 42,
-    invalidenchantment = 43,
-    _,
-
-    pub fn decode(r: *Reader) DecodeError!EnchantType {
-        return @fromBackingInt(@intCast(try r.readU8()));
-    }
-
-    pub fn encode(self: EnchantType, w: anytype) EncodeError!void {
-        try w.writeU8(@backingInt(self));
-    }
-};
-
 /// Wire type `EnchantmentInstance`.
 pub const EnchantmentInstance = struct {
-    enchant_type: EnchantType,
+    enchant_type: EnchantmentType,
     enchant_level: u8,
 
     pub fn decode(r: *Reader) DecodeError!EnchantmentInstance {
         var value: EnchantmentInstance = undefined;
-        value.enchant_type = try EnchantType.decode(r);
+        value.enchant_type = try EnchantmentType.decode(r);
         value.enchant_level = try r.readU8();
         return value;
     }
@@ -99,6 +42,63 @@ pub const EnchantmentInstance = struct {
     pub fn encode(self: EnchantmentInstance, w: anytype) EncodeError!void {
         try self.enchant_type.encode(w);
         try w.writeU8(self.enchant_level);
+    }
+};
+
+/// Wire type `EnchantmentType`.
+pub const EnchantmentType = enum(u8) {
+    protection = 0,
+    fire_protection = 1,
+    feather_falling = 2,
+    blast_protection = 3,
+    projectile_protection = 4,
+    thorns = 5,
+    respiration = 6,
+    depth_strider = 7,
+    aqua_affinity = 8,
+    sharpness = 9,
+    smite = 10,
+    bane_of_arthropods = 11,
+    knockback = 12,
+    fire_aspect = 13,
+    looting = 14,
+    efficiency = 15,
+    silk_touch = 16,
+    unbreaking = 17,
+    fortune = 18,
+    power = 19,
+    punch = 20,
+    flame = 21,
+    infinity = 22,
+    luck_of_the_sea = 23,
+    lure = 24,
+    frost_walker = 25,
+    mending = 26,
+    curse_of_binding = 27,
+    curse_of_vanishing = 28,
+    impaling = 29,
+    riptide = 30,
+    loyalty = 31,
+    channeling = 32,
+    multishot = 33,
+    piercing = 34,
+    quick_charge = 35,
+    soul_speed = 36,
+    swift_sneak = 37,
+    wind_burst = 38,
+    density = 39,
+    breach = 40,
+    lunge = 41,
+    num_enchantments = 42,
+    invalid_enchantment = 43,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!EnchantmentType {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: EnchantmentType, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
     }
 };
 

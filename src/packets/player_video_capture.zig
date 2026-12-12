@@ -8,15 +8,18 @@ const DecodeError = codec.DecodeError;
 const EncodeError = codec.EncodeError;
 
 pub const Packet = struct {
+    leading_action: PlayerVideoCaptureAction,
     action: PlayerVideoCaptureAction,
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
+        value.leading_action = try PlayerVideoCaptureAction.decode(r);
         value.action = try PlayerVideoCaptureAction.decode(r);
         return value;
     }
 
     pub fn encode(self: Packet, w: anytype) EncodeError!void {
+        try self.leading_action.encode(w);
         try self.action.encode(w);
     }
 };

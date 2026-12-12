@@ -38,46 +38,6 @@ pub const AbilityData = struct {
     }
 };
 
-/// Wire type `AnimatedImageData`.
-pub const AnimatedImageData = struct {
-    skin_image: types.SkinImage,
-    animated_texture_type: types.PersonaAnimatedTextureType,
-    frames: f32,
-    animation_expression: types.PersonaAnimationExpression,
-
-    pub fn decode(r: *Reader) DecodeError!AnimatedImageData {
-        var value: AnimatedImageData = undefined;
-        value.skin_image = try types.SkinImage.decode(r);
-        value.animated_texture_type = try types.PersonaAnimatedTextureType.decode(r);
-        value.frames = try r.readF32();
-        value.animation_expression = try types.PersonaAnimationExpression.decode(r);
-        return value;
-    }
-
-    pub fn encode(self: AnimatedImageData, w: anytype) EncodeError!void {
-        try self.skin_image.encode(w);
-        try self.animated_texture_type.encode(w);
-        try w.writeF32(self.frames);
-        try self.animation_expression.encode(w);
-    }
-};
-
-/// Wire type `AnimationMode`.
-pub const AnimationMode = enum(u8) {
-    none = 0,
-    layers = 1,
-    blocks = 2,
-    _,
-
-    pub fn decode(r: *Reader) DecodeError!AnimationMode {
-        return @fromBackingInt(@intCast(try r.readU8()));
-    }
-
-    pub fn encode(self: AnimationMode, w: anytype) EncodeError!void {
-        try w.writeU8(@backingInt(self));
-    }
-};
-
 /// Wire type `BuildPlatform`.
 pub const BuildPlatform = enum(i32) {
     unknown = -1,
@@ -527,45 +487,28 @@ pub const DataItemVec3Payload = struct {
 
 /// Wire type `Bedrock::DDUI::DataStoreUpdate`.
 pub const DduiDataStoreUpdate = struct {
-    data_store_name: []const u8,
-    property: []const u8,
-    path: []const u8,
+    variable_name: []const u8,
     data: DduiDataStoreUpdateData,
-    property_update_count: u32,
-    path_update_count: u32,
+    update_count: u32,
 
     pub fn decode(r: *Reader) DecodeError!DduiDataStoreUpdate {
         var value: DduiDataStoreUpdate = undefined;
-        value.data_store_name = try r.readString();
-        if (value.data_store_name.len < 1) return error.InvalidValue;
-        if (value.data_store_name.len > 1000) return codec.failure.invalid("DduiDataStoreUpdate.data_store_name", value.data_store_name.len, 1000);
-        value.property = try r.readString();
-        if (value.property.len < 1) return error.InvalidValue;
-        if (value.property.len > 1000) return codec.failure.invalid("DduiDataStoreUpdate.property", value.property.len, 1000);
-        value.path = try r.readString();
-        if (value.path.len > 1000) return codec.failure.invalid("DduiDataStoreUpdate.path", value.path.len, 1000);
+        value.variable_name = try r.readString();
+        if (value.variable_name.len < 1) return error.InvalidValue;
+        if (value.variable_name.len > 2000) return codec.failure.invalid("DduiDataStoreUpdate.variable_name", value.variable_name.len, 2000);
         value.data = try DduiDataStoreUpdateData.decode(r);
-        value.property_update_count = try r.readU32();
-        if (value.property_update_count > 4294967294) return error.InvalidValue;
-        value.path_update_count = try r.readU32();
-        if (value.path_update_count > 4294967294) return error.InvalidValue;
+        value.update_count = try r.readU32();
+        if (value.update_count > 4294967294) return error.InvalidValue;
         return value;
     }
 
     pub fn encode(self: DduiDataStoreUpdate, w: anytype) EncodeError!void {
-        if (self.data_store_name.len < 1) return error.InvalidValue;
-        if (self.data_store_name.len > 1000) return codec.failure.invalid("DduiDataStoreUpdate.data_store_name", self.data_store_name.len, 1000);
-        try w.writeString(self.data_store_name);
-        if (self.property.len < 1) return error.InvalidValue;
-        if (self.property.len > 1000) return codec.failure.invalid("DduiDataStoreUpdate.property", self.property.len, 1000);
-        try w.writeString(self.property);
-        if (self.path.len > 1000) return codec.failure.invalid("DduiDataStoreUpdate.path", self.path.len, 1000);
-        try w.writeString(self.path);
+        if (self.variable_name.len < 1) return error.InvalidValue;
+        if (self.variable_name.len > 2000) return codec.failure.invalid("DduiDataStoreUpdate.variable_name", self.variable_name.len, 2000);
+        try w.writeString(self.variable_name);
         try self.data.encode(w);
-        if (self.property_update_count > 4294967294) return error.InvalidValue;
-        try w.writeU32(self.property_update_count);
-        if (self.path_update_count > 4294967294) return error.InvalidValue;
-        try w.writeU32(self.path_update_count);
+        if (self.update_count > 4294967294) return error.InvalidValue;
+        try w.writeU32(self.update_count);
     }
 };
 
@@ -578,12 +521,7 @@ pub const DduiDataStoreUpdateData = union(enum(u32)) {
         switch (try r.readVarU32()) {
             0 => return .{ .double = try r.readF64() },
             1 => return .{ .bool = try r.readBool() },
-            2 => {
-                var value: []const u8 = undefined;
-                value = try r.readString();
-                if (value.len > 5000) return codec.failure.invalid("DduiDataStoreUpdateData.string", value.len, 5000);
-                return .{ .string = value };
-            },
+            2 => return .{ .string = try r.readString() },
             else => return error.InvalidEnum,
         }
     }
@@ -598,41 +536,40 @@ pub const DduiDataStoreUpdateData = union(enum(u32)) {
                 try w.writeBool(value);
             },
             .string => |value| {
-                if (value.len > 5000) return codec.failure.invalid("DduiDataStoreUpdateData.string", value.len, 5000);
                 try w.writeString(value);
             },
         }
     }
 };
 
-/// Wire type `EduSharedUriResource`.
-pub const EducationSharedResourceURI = struct {
-    button_name: []const u8,
-    link_uri: []const u8,
+/// Wire type `cerealizer_ExperimentsAnon::ExperimentToggle`.
+pub const ExperimentData = struct {
+    name: []const u8,
+    enabled: bool,
 
-    pub fn decode(r: *Reader) DecodeError!EducationSharedResourceURI {
-        var value: EducationSharedResourceURI = undefined;
-        value.button_name = try r.readString();
-        value.link_uri = try r.readString();
+    pub fn decode(r: *Reader) DecodeError!ExperimentData {
+        var value: ExperimentData = undefined;
+        value.name = try r.readString();
+        value.enabled = try r.readBool();
         return value;
     }
 
-    pub fn encode(self: EducationSharedResourceURI, w: anytype) EncodeError!void {
-        try w.writeString(self.button_name);
-        try w.writeString(self.link_uri);
+    pub fn encode(self: ExperimentData, w: anytype) EncodeError!void {
+        try w.writeString(self.name);
+        try w.writeBool(self.enabled);
     }
 };
 
 /// Wire type `Experiments`.
 pub const Experiments = struct {
-    toggles: codec.List(types.ExperimentData, types.ExperimentData),
+    toggles: codec.List(ExperimentData, ExperimentData),
     experiments_ever_toggled: bool,
 
     pub fn decode(r: *Reader) DecodeError!Experiments {
         var value: Experiments = undefined;
         value.toggles = blk: {
             const count = try r.readCount(.u32le);
-            break :blk try codec.List(types.ExperimentData, types.ExperimentData).decode(r, count);
+            break :blk try codec.List(ExperimentData, ExperimentData).decode(r, count);
         };
         value.experiments_ever_toggled = try r.readBool();
         return value;
@@ -642,6 +579,27 @@ pub const Experiments = struct {
         try w.writeCount(.u32le, self.toggles.len);
         try self.toggles.encode(w);
         try w.writeBool(self.experiments_ever_toggled);
+    }
+};
+
+/// Wire type `GameRule`.
+pub const GameRule = struct {
+    rule_name: []const u8,
+    rule_can_be_modified: bool,
+    rule_value: GameRuleRuleValue,
+
+    pub fn decode(r: *Reader) DecodeError!GameRule {
+        var value: GameRule = undefined;
+        value.rule_name = try r.readString();
+        value.rule_can_be_modified = try r.readBool();
+        value.rule_value = try GameRuleRuleValue.decode(r);
+        return value;
+    }
+
+    pub fn encode(self: GameRule, w: anytype) EncodeError!void {
+        try w.writeString(self.rule_name);
+        try w.writeBool(self.rule_can_be_modified);
+        try self.rule_value.encode(w);
     }
 };
 
@@ -803,6 +761,21 @@ pub const GeneratorType = enum(i32) {
     }
 };
 
+/// Wire type `HandSlot`.
+pub const HandSlot = enum(u8) {
+    mainhand = 0,
+    offhand = 1,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!HandSlot {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: HandSlot, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
+    }
+};
+
 pub const ItemDescriptor = union(enum(u32)) {
     empty_item: types.ItemDescriptorType,
     item_name: types.DefaultItemDescriptor,
@@ -866,23 +839,6 @@ pub const LegacySetSlot = struct {
         try self.container_enum.encode(w);
         if (self.slots.len > 256) return codec.failure.invalid("LegacySetSlot.slots", self.slots.len, 256);
         try w.writeByteArray(self.slots);
-    }
-};
-
-/// Wire type `Mirror`.
-pub const Mirror = enum(u8) {
-    none = 0,
-    x = 1,
-    z = 2,
-    xz = 3,
-    _,
-
-    pub fn decode(r: *Reader) DecodeError!Mirror {
-        return @fromBackingInt(@intCast(try r.readU8()));
-    }
-
-    pub fn encode(self: Mirror, w: anytype) EncodeError!void {
-        try w.writeU8(@backingInt(self));
     }
 };
 
@@ -983,30 +939,60 @@ pub const NetworkItemStackDescriptor = struct {
     }
 };
 
-/// Wire type `SerializedPersonaPieceHandle`.
-pub const PersonaPiece = struct {
-    piece_id: []const u8,
-    piece_type: types.PersonaPieceType,
-    pack_id: [16]u8,
-    is_default_piece: bool,
-    product_id: []const u8,
+/// Wire type `PassengerOfBlockArguments`.
+pub const PassengerOfBlockArguments = struct {
+    block_pos: codec.BlockPosition,
+    offset: codec.Vec3f,
+    rotation: f32,
+    rotation_limit: f32,
+    emote_type: PassengerOfBlockArgumentsEmoteType,
+    block_type: u64,
+    pack_uuid: [16]u8,
 
-    pub fn decode(r: *Reader) DecodeError!PersonaPiece {
-        var value: PersonaPiece = undefined;
-        value.piece_id = try r.readString();
-        value.piece_type = try types.PersonaPieceType.decode(r);
-        value.pack_id = try r.readUuid();
-        value.is_default_piece = try r.readBool();
-        value.product_id = try r.readString();
+    pub fn decode(r: *Reader) DecodeError!PassengerOfBlockArguments {
+        var value: PassengerOfBlockArguments = undefined;
+        value.block_pos = try r.readBlockPosition();
+        value.offset = try r.readVec3f();
+        value.rotation = try r.readF32();
+        if (!(value.rotation >= 0)) return error.InvalidValue;
+        if (!(value.rotation <= 360)) return error.InvalidValue;
+        value.rotation_limit = try r.readF32();
+        if (!(value.rotation_limit >= 0)) return error.InvalidValue;
+        if (!(value.rotation_limit <= 360)) return error.InvalidValue;
+        value.emote_type = try PassengerOfBlockArgumentsEmoteType.decode(r);
+        value.block_type = try r.readU64();
+        value.pack_uuid = try r.readUuid();
         return value;
     }
 
-    pub fn encode(self: PersonaPiece, w: anytype) EncodeError!void {
-        try w.writeString(self.piece_id);
-        try self.piece_type.encode(w);
-        try w.writeUuid(self.pack_id);
-        try w.writeBool(self.is_default_piece);
-        try w.writeString(self.product_id);
+    pub fn encode(self: PassengerOfBlockArguments, w: anytype) EncodeError!void {
+        try w.writeBlockPosition(self.block_pos);
+        try w.writeVec3f(self.offset);
+        if (!(self.rotation >= 0)) return error.InvalidValue;
+        if (!(self.rotation <= 360)) return error.InvalidValue;
+        try w.writeF32(self.rotation);
+        if (!(self.rotation_limit >= 0)) return error.InvalidValue;
+        if (!(self.rotation_limit <= 360)) return error.InvalidValue;
+        try w.writeF32(self.rotation_limit);
+        try self.emote_type.encode(w);
+        try w.writeU64(self.block_type);
+        try w.writeUuid(self.pack_uuid);
+    }
+};
+
+/// Wire type `PassengerOfBlockArguments::EmoteType`.
+pub const PassengerOfBlockArgumentsEmoteType = enum(u8) {
+    standing = 0,
+    riding = 1,
+    laying = 2,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!PassengerOfBlockArgumentsEmoteType {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: PassengerOfBlockArgumentsEmoteType, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
     }
 };
 
@@ -1072,23 +1058,6 @@ pub const PropertySyncDataPropertySyncIntEntry = struct {
     }
 };
 
-/// Wire type `Rotation`.
-pub const Rotation = enum(u8) {
-    none = 0,
-    rotate90 = 1,
-    rotate180 = 2,
-    rotate270 = 3,
-    _,
-
-    pub fn decode(r: *Reader) DecodeError!Rotation {
-        return @fromBackingInt(@intCast(try r.readU8()));
-    }
-
-    pub fn encode(self: Rotation, w: anytype) EncodeError!void {
-        try w.writeU8(@backingInt(self));
-    }
-};
-
 /// Wire type `SerializedAbilitiesData::SerializedLayer`.
 pub const SerializedAbilitiesDataSerializedLayer = struct {
     serialized_layer: u16,
@@ -1116,6 +1085,127 @@ pub const SerializedAbilitiesDataSerializedLayer = struct {
         try w.writeF32(self.fly_speed);
         try w.writeF32(self.vertical_fly_speed);
         try w.writeF32(self.walk_speed);
+    }
+};
+
+/// Wire type `SerializedSkinRef`.
+pub const SerializedSkinRef = struct {
+    id: []const u8,
+    resource_patch: []const u8,
+    image_data: SkinImage,
+    animated_image_data: codec.List(types.AnimatedImageData, types.AnimatedImageData),
+    cape_image_data: SkinImage,
+    geometry_data: []const u8,
+    geometry_data_min_engine_version: []const u8,
+    animation_data: []const u8,
+    cape_id: []const u8,
+    full_id: []const u8,
+    arm_size: types.PersonaArmSizeType,
+    skin_color: i32,
+    persona_pieces: codec.List(types.PersonaPiece, types.PersonaPiece),
+    piece_tint_colors: codec.List(SerializedSkinRefPieceTintColorsEntry, SerializedSkinRefPieceTintColorsEntry),
+    is_premium: bool,
+    is_persona: bool,
+    is_persona_cape_on_classic_skin: bool,
+    is_primary_user: bool,
+    overrides_player_appearance: bool,
+    trusted_skin_flag: []const u8,
+    profile_hash: []const u8,
+
+    pub fn decode(r: *Reader) DecodeError!SerializedSkinRef {
+        var value: SerializedSkinRef = undefined;
+        value.id = try r.readString();
+        value.resource_patch = try r.readString();
+        value.image_data = try SkinImage.decode(r);
+        value.animated_image_data = blk: {
+            const count = try r.readCount(.var_u32);
+            if (count > 32) return codec.failure.invalid("SerializedSkinRef.animated_image_data", count, 32);
+            break :blk try codec.List(types.AnimatedImageData, types.AnimatedImageData).decode(r, count);
+        };
+        value.cape_image_data = try SkinImage.decode(r);
+        value.geometry_data = try r.readString();
+        value.geometry_data_min_engine_version = try r.readString();
+        value.animation_data = try r.readString();
+        value.cape_id = try r.readString();
+        value.full_id = try r.readString();
+        value.arm_size = try types.PersonaArmSizeType.decode(r);
+        value.skin_color = try r.readI32();
+        value.persona_pieces = blk: {
+            const count = try r.readCount(.var_u32);
+            if (count > 64) return codec.failure.invalid("SerializedSkinRef.persona_pieces", count, 64);
+            break :blk try codec.List(types.PersonaPiece, types.PersonaPiece).decode(r, count);
+        };
+        value.piece_tint_colors = blk: {
+            const count = try r.readCount(.var_u32);
+            if (count > 16) return codec.failure.invalid("SerializedSkinRef.piece_tint_colors", count, 16);
+            break :blk try codec.List(SerializedSkinRefPieceTintColorsEntry, SerializedSkinRefPieceTintColorsEntry).decode(r, count);
+        };
+        value.is_premium = try r.readBool();
+        value.is_persona = try r.readBool();
+        value.is_persona_cape_on_classic_skin = try r.readBool();
+        value.is_primary_user = try r.readBool();
+        value.overrides_player_appearance = try r.readBool();
+        value.trusted_skin_flag = try r.readString();
+        value.profile_hash = try r.readString();
+        return value;
+    }
+
+    pub fn encode(self: SerializedSkinRef, w: anytype) EncodeError!void {
+        try w.writeString(self.id);
+        try w.writeString(self.resource_patch);
+        try self.image_data.encode(w);
+        if (self.animated_image_data.len > 32) return codec.failure.invalid("SerializedSkinRef.animated_image_data", self.animated_image_data.len, 32);
+        try w.writeCount(.var_u32, self.animated_image_data.len);
+        try self.animated_image_data.encode(w);
+        try self.cape_image_data.encode(w);
+        try w.writeString(self.geometry_data);
+        try w.writeString(self.geometry_data_min_engine_version);
+        try w.writeString(self.animation_data);
+        try w.writeString(self.cape_id);
+        try w.writeString(self.full_id);
+        try self.arm_size.encode(w);
+        try w.writeI32(self.skin_color);
+        if (self.persona_pieces.len > 64) return codec.failure.invalid("SerializedSkinRef.persona_pieces", self.persona_pieces.len, 64);
+        try w.writeCount(.var_u32, self.persona_pieces.len);
+        try self.persona_pieces.encode(w);
+        if (self.piece_tint_colors.len > 16) return codec.failure.invalid("SerializedSkinRef.piece_tint_colors", self.piece_tint_colors.len, 16);
+        try w.writeCount(.var_u32, self.piece_tint_colors.len);
+        try self.piece_tint_colors.encode(w);
+        try w.writeBool(self.is_premium);
+        try w.writeBool(self.is_persona);
+        try w.writeBool(self.is_persona_cape_on_classic_skin);
+        try w.writeBool(self.is_primary_user);
+        try w.writeBool(self.overrides_player_appearance);
+        try w.writeString(self.trusted_skin_flag);
+        try w.writeString(self.profile_hash);
+    }
+};
+
+/// Wire type `SkinImage`.
+pub const SkinImage = struct {
+    width: u32,
+    height: u32,
+    image_bytes: []const u8,
+
+    pub fn decode(r: *Reader) DecodeError!SkinImage {
+        var value: SkinImage = undefined;
+        value.width = try r.readU32();
+        if (value.width > 4096) return error.InvalidValue;
+        value.height = try r.readU32();
+        if (value.height > 4096) return error.InvalidValue;
+        value.image_bytes = try r.readBoundedByteArray("SkinImage.image_bytes", 67108864);
+        if (!codec.lengthIsProduct(value.image_bytes.len, .{ value.width, value.height }, 4)) return error.InvalidValue;
+        return value;
+    }
+
+    pub fn encode(self: SkinImage, w: anytype) EncodeError!void {
+        if (!codec.lengthIsProduct(self.image_bytes.len, .{ self.width, self.height }, 4)) return error.InvalidValue;
+        if (self.width > 4096) return error.InvalidValue;
+        try w.writeU32(self.width);
+        if (self.height > 4096) return error.InvalidValue;
+        try w.writeU32(self.height);
+        if (self.image_bytes.len > 67108864) return codec.failure.invalid("SkinImage.image_bytes", self.image_bytes.len, 67108864);
+        try w.writeByteArray(self.image_bytes);
     }
 };
 
@@ -1268,5 +1358,26 @@ pub const StoreEntryPointInfo = struct {
     pub fn encode(self: StoreEntryPointInfo, w: anytype) EncodeError!void {
         try w.writeString(self.store_id);
         try w.writeString(self.store_name);
+    }
+};
+
+pub const SerializedSkinRefPieceTintColorsEntry = struct {
+    key: []const u8,
+    value: [4]i32,
+
+    pub fn decode(r: *Reader) DecodeError!SerializedSkinRefPieceTintColorsEntry {
+        var value: SerializedSkinRefPieceTintColorsEntry = undefined;
+        value.key = try r.readString();
+        for (&value.value) |*item| {
+            item.* = try r.readI32();
+        }
+        return value;
+    }
+
+    pub fn encode(self: SerializedSkinRefPieceTintColorsEntry, w: anytype) EncodeError!void {
+        try w.writeString(self.key);
+        for (self.value) |item| {
+            try w.writeI32(item);
+        }
     }
 };

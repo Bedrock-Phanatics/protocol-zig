@@ -40,7 +40,7 @@ pub const ClientBoundDataStoreUpdatesItem = union(enum(u32)) {
                 var value: []const u8 = undefined;
                 value = try r.readString();
                 if (value.len < 1) return error.InvalidValue;
-                if (value.len > 1000) return codec.failure.invalid("ClientBoundDataStoreUpdatesItem.removal", value.len, 1000);
+                if (value.len > 2000) return codec.failure.invalid("ClientBoundDataStoreUpdatesItem.removal", value.len, 2000);
                 return .{ .removal = value };
             },
             else => return error.InvalidEnum,
@@ -58,7 +58,7 @@ pub const ClientBoundDataStoreUpdatesItem = union(enum(u32)) {
             },
             .removal => |value| {
                 if (value.len < 1) return error.InvalidValue;
-                if (value.len > 1000) return codec.failure.invalid("ClientBoundDataStoreUpdatesItem.removal", value.len, 1000);
+                if (value.len > 2000) return codec.failure.invalid("ClientBoundDataStoreUpdatesItem.removal", value.len, 2000);
                 try w.writeString(value);
             },
         }
@@ -67,120 +67,27 @@ pub const ClientBoundDataStoreUpdatesItem = union(enum(u32)) {
 
 /// Wire type `Bedrock::DDUI::DataStoreChange`.
 pub const DataStoreChange = struct {
-    data_store_name: []const u8,
-    property: []const u8,
+    variable_name: []const u8,
     update_count: u32,
-    the_new_property_value: DynamicValue,
+    the_new_variable_value: types.DduiDataStoreUpdateData,
 
     pub fn decode(r: *Reader) DecodeError!DataStoreChange {
         var value: DataStoreChange = undefined;
-        value.data_store_name = try r.readString();
-        if (value.data_store_name.len < 1) return error.InvalidValue;
-        if (value.data_store_name.len > 1000) return codec.failure.invalid("DataStoreChange.data_store_name", value.data_store_name.len, 1000);
-        value.property = try r.readString();
-        if (value.property.len < 1) return error.InvalidValue;
-        if (value.property.len > 1000) return codec.failure.invalid("DataStoreChange.property", value.property.len, 1000);
+        value.variable_name = try r.readString();
+        if (value.variable_name.len < 1) return error.InvalidValue;
+        if (value.variable_name.len > 2000) return codec.failure.invalid("DataStoreChange.variable_name", value.variable_name.len, 2000);
         value.update_count = try r.readU32();
         if (value.update_count > 4294967294) return error.InvalidValue;
-        value.the_new_property_value = try DynamicValue.decode(r);
+        value.the_new_variable_value = try types.DduiDataStoreUpdateData.decode(r);
         return value;
     }
 
     pub fn encode(self: DataStoreChange, w: anytype) EncodeError!void {
-        if (self.data_store_name.len < 1) return error.InvalidValue;
-        if (self.data_store_name.len > 1000) return codec.failure.invalid("DataStoreChange.data_store_name", self.data_store_name.len, 1000);
-        try w.writeString(self.data_store_name);
-        if (self.property.len < 1) return error.InvalidValue;
-        if (self.property.len > 1000) return codec.failure.invalid("DataStoreChange.property", self.property.len, 1000);
-        try w.writeString(self.property);
+        if (self.variable_name.len < 1) return error.InvalidValue;
+        if (self.variable_name.len > 2000) return codec.failure.invalid("DataStoreChange.variable_name", self.variable_name.len, 2000);
+        try w.writeString(self.variable_name);
         if (self.update_count > 4294967294) return error.InvalidValue;
         try w.writeU32(self.update_count);
-        try self.the_new_property_value.encode(w);
-    }
-};
-
-/// Wire type `cereal::DynamicValue`.
-pub const DynamicValue = union(enum(i32)) {
-    none,
-    bool: bool,
-    int64: i64,
-    double: f64,
-    string: []const u8,
-    list: codec.List(DynamicValue, DynamicValue),
-    map: codec.List(DynamicValueMapEntry, DynamicValueMapEntry),
-
-    pub fn decode(r: *Reader) DecodeError!DynamicValue {
-        try r.enter();
-        defer r.leave();
-        switch (try r.readI32()) {
-            0 => return .none,
-            1 => return .{ .bool = try r.readBool() },
-            2 => return .{ .int64 = try r.readI64() },
-            3 => return .{ .double = try r.readF64() },
-            4 => return .{ .string = try r.readString() },
-            5 => {
-                var value: codec.List(DynamicValue, DynamicValue) = undefined;
-                value = blk: {
-                    const count = try r.readCount(.var_u32);
-                    break :blk try codec.List(DynamicValue, DynamicValue).decode(r, count);
-                };
-                return .{ .list = value };
-            },
-            6 => {
-                var value: codec.List(DynamicValueMapEntry, DynamicValueMapEntry) = undefined;
-                value = blk: {
-                    const count = try r.readCount(.var_u32);
-                    break :blk try codec.List(DynamicValueMapEntry, DynamicValueMapEntry).decode(r, count);
-                };
-                return .{ .map = value };
-            },
-            else => return error.InvalidEnum,
-        }
-    }
-
-    pub fn encode(self: DynamicValue, w: anytype) EncodeError!void {
-        try w.enter();
-        defer w.leave();
-        try w.writeI32(@backingInt(self));
-        switch (self) {
-            .none => {},
-            .bool => |value| {
-                try w.writeBool(value);
-            },
-            .int64 => |value| {
-                try w.writeI64(value);
-            },
-            .double => |value| {
-                try w.writeF64(value);
-            },
-            .string => |value| {
-                try w.writeString(value);
-            },
-            .list => |value| {
-                try w.writeCount(.var_u32, value.len);
-                try value.encode(w);
-            },
-            .map => |value| {
-                try w.writeCount(.var_u32, value.len);
-                try value.encode(w);
-            },
-        }
-    }
-};
-
-pub const DynamicValueMapEntry = struct {
-    key: []const u8,
-    value: DynamicValue,
-
-    pub fn decode(r: *Reader) DecodeError!DynamicValueMapEntry {
-        var value: DynamicValueMapEntry = undefined;
-        value.key = try r.readString();
-        value.value = try DynamicValue.decode(r);
-        return value;
-    }
-
-    pub fn encode(self: DynamicValueMapEntry, w: anytype) EncodeError!void {
-        try w.writeString(self.key);
-        try self.value.encode(w);
+        try self.the_new_variable_value.encode(w);
     }
 };

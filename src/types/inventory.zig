@@ -6,21 +6,6 @@ const Reader = codec.Reader;
 const DecodeError = codec.DecodeError;
 const EncodeError = codec.EncodeError;
 
-/// Wire type `HandSlot`.
-pub const HandSlot = enum(u8) {
-    mainhand = 0,
-    offhand = 1,
-    _,
-
-    pub fn decode(r: *Reader) DecodeError!HandSlot {
-        return @fromBackingInt(@intCast(try r.readU8()));
-    }
-
-    pub fn encode(self: HandSlot, w: anytype) EncodeError!void {
-        try w.writeU8(@backingInt(self));
-    }
-};
-
 /// Wire type `InventoryAction`.
 pub const InventoryAction = struct {
     source: InventorySource,

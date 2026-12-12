@@ -247,15 +247,11 @@ pub const CameraAimAssistPrioritiesEntitiesEntry = struct {
         var value: CameraAimAssistPrioritiesEntitiesEntry = undefined;
         value.key = try r.readString();
         value.value = try r.readI32();
-        if (value.value < 0) return error.InvalidValue;
-        if (value.value > 100) return error.InvalidValue;
         return value;
     }
 
     pub fn encode(self: CameraAimAssistPrioritiesEntitiesEntry, w: anytype) EncodeError!void {
         try w.writeString(self.key);
-        if (self.value < 0) return error.InvalidValue;
-        if (self.value > 100) return error.InvalidValue;
         try w.writeI32(self.value);
     }
 };
@@ -268,15 +264,11 @@ pub const CameraAimAssistPrioritiesBlocksEntry = struct {
         var value: CameraAimAssistPrioritiesBlocksEntry = undefined;
         value.key = try r.readString();
         value.value = try r.readI32();
-        if (value.value < 0) return error.InvalidValue;
-        if (value.value > 100) return error.InvalidValue;
         return value;
     }
 
     pub fn encode(self: CameraAimAssistPrioritiesBlocksEntry, w: anytype) EncodeError!void {
         try w.writeString(self.key);
-        if (self.value < 0) return error.InvalidValue;
-        if (self.value > 100) return error.InvalidValue;
         try w.writeI32(self.value);
     }
 };
@@ -289,15 +281,11 @@ pub const CameraAimAssistPrioritiesBlockTagsEntry = struct {
         var value: CameraAimAssistPrioritiesBlockTagsEntry = undefined;
         value.key = try r.readString();
         value.value = try r.readI32();
-        if (value.value < 0) return error.InvalidValue;
-        if (value.value > 100) return error.InvalidValue;
         return value;
     }
 
     pub fn encode(self: CameraAimAssistPrioritiesBlockTagsEntry, w: anytype) EncodeError!void {
         try w.writeString(self.key);
-        if (self.value < 0) return error.InvalidValue;
-        if (self.value > 100) return error.InvalidValue;
         try w.writeI32(self.value);
     }
 };
@@ -310,15 +298,11 @@ pub const CameraAimAssistPrioritiesEntityTypeFamiliesEntry = struct {
         var value: CameraAimAssistPrioritiesEntityTypeFamiliesEntry = undefined;
         value.key = try r.readString();
         value.value = try r.readI32();
-        if (value.value < 0) return error.InvalidValue;
-        if (value.value > 100) return error.InvalidValue;
         return value;
     }
 
     pub fn encode(self: CameraAimAssistPrioritiesEntityTypeFamiliesEntry, w: anytype) EncodeError!void {
         try w.writeString(self.key);
-        if (self.value < 0) return error.InvalidValue;
-        if (self.value > 100) return error.InvalidValue;
         try w.writeI32(self.value);
     }
 };

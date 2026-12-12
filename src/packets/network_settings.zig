@@ -13,6 +13,7 @@ pub const Packet = struct {
     client_throttle_enabled: bool,
     client_throttle_threshold: u8,
     client_throttle_scalar: f32,
+    sctp_recovery_profile: SctpRecoveryProfile,
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
@@ -21,6 +22,7 @@ pub const Packet = struct {
         value.client_throttle_enabled = try r.readBool();
         value.client_throttle_threshold = try r.readU8();
         value.client_throttle_scalar = try r.readF32();
+        value.sctp_recovery_profile = try SctpRecoveryProfile.decode(r);
         return value;
     }
 
@@ -30,6 +32,7 @@ pub const Packet = struct {
         try w.writeBool(self.client_throttle_enabled);
         try w.writeU8(self.client_throttle_threshold);
         try w.writeF32(self.client_throttle_scalar);
+        try self.sctp_recovery_profile.encode(w);
     }
 };
 
@@ -46,5 +49,21 @@ pub const PacketCompressionAlgorithm = enum(u16) {
 
     pub fn encode(self: PacketCompressionAlgorithm, w: anytype) EncodeError!void {
         try w.writeU16(@backingInt(self));
+    }
+};
+
+/// Wire type `SctpRecoveryProfile`.
+pub const SctpRecoveryProfile = enum(u8) {
+    default = 0,
+    fast = 1,
+    balanced = 2,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!SctpRecoveryProfile {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: SctpRecoveryProfile, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
     }
 };

@@ -9,17 +9,20 @@ const EncodeError = codec.EncodeError;
 
 pub const Packet = struct {
     route_to_manager: bool,
-    payload: []const u8,
+    raw_variant_name: []const u8,
+    raw_variant_data: []const u8,
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
         value.route_to_manager = try r.readBool();
-        value.payload = try r.readNbt();
+        value.raw_variant_name = try r.readString();
+        value.raw_variant_data = try r.readString();
         return value;
     }
 
     pub fn encode(self: Packet, w: anytype) EncodeError!void {
         try w.writeBool(self.route_to_manager);
-        try w.writeNbt(self.payload);
+        try w.writeString(self.raw_variant_name);
+        try w.writeString(self.raw_variant_data);
     }
 };

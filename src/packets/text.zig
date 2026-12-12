@@ -117,6 +117,7 @@ pub const TextMessageAndParams = struct {
     message_type: TextPacketType,
     message: []const u8,
     parameter_list: codec.List([]const u8, codec.Prim(.string)),
+    queue: bool,
 
     pub fn decode(r: *Reader) DecodeError!TextMessageAndParams {
         var value: TextMessageAndParams = undefined;
@@ -133,6 +134,7 @@ pub const TextMessageAndParams = struct {
             if (count > 4) return codec.failure.invalid("TextMessageAndParams.parameter_list", count, 4);
             break :blk try codec.List([]const u8, codec.Prim(.string)).decode(r, count);
         };
+        value.queue = try r.readBool();
         return value;
     }
 
@@ -148,6 +150,7 @@ pub const TextMessageAndParams = struct {
         if (self.parameter_list.len > 4) return codec.failure.invalid("TextMessageAndParams.parameter_list", self.parameter_list.len, 4);
         try w.writeCount(.var_u32, self.parameter_list.len);
         try self.parameter_list.encode(w);
+        try w.writeBool(self.queue);
     }
 };
 

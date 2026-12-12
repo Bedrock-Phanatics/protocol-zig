@@ -6,6 +6,61 @@ const Reader = codec.Reader;
 const DecodeError = codec.DecodeError;
 const EncodeError = codec.EncodeError;
 
+/// Wire type `Mirror`.
+pub const Mirror = enum(u8) {
+    none = 0,
+    x = 1,
+    z = 2,
+    xz = 3,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!Mirror {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: Mirror, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
+    }
+};
+
+/// Wire type `Rotation`.
+pub const Rotation = enum(u8) {
+    none = 0,
+    rotate90 = 1,
+    rotate180 = 2,
+    rotate270 = 3,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!Rotation {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: Rotation, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
+    }
+};
+
+/// Wire type `Bedrock::Safety::RedactableString`.
+pub const SafetyRedactableString = struct {
+    unredacted: []const u8,
+    redacted: ?[]const u8,
+
+    pub fn decode(r: *Reader) DecodeError!SafetyRedactableString {
+        var value: SafetyRedactableString = undefined;
+        value.unredacted = try r.readString();
+        value.redacted = if (try r.readBool()) try r.readString() else null;
+        return value;
+    }
+
+    pub fn encode(self: SafetyRedactableString, w: anytype) EncodeError!void {
+        try w.writeString(self.unredacted);
+        try w.writeBool(self.redacted != null);
+        if (self.redacted) |present| {
+            try w.writeString(present);
+        }
+    }
+};
+
 /// Wire type `StructureSettings`.
 pub const StructureSettings = struct {
     structure_palette_name: []const u8,
@@ -15,8 +70,8 @@ pub const StructureSettings = struct {
     structure_size: codec.BlockPosition,
     structure_offset: codec.BlockPosition,
     last_edit_player: i64,
-    rotation: types.Rotation,
-    mirror: types.Mirror,
+    rotation: Rotation,
+    mirror: Mirror,
     animation_mode: types.AnimationMode,
     animation_seconds: f32,
     integrity_value: f32,
@@ -37,8 +92,8 @@ pub const StructureSettings = struct {
         value.structure_size = try r.readBlockPosition();
         value.structure_offset = try r.readBlockPosition();
         value.last_edit_player = try r.readVarI64();
-        value.rotation = try types.Rotation.decode(r);
-        value.mirror = try types.Mirror.decode(r);
+        value.rotation = try Rotation.decode(r);
+        value.mirror = try Mirror.decode(r);
         value.animation_mode = try types.AnimationMode.decode(r);
         value.animation_seconds = try r.readF32();
         value.integrity_value = try r.readF32();

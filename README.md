@@ -1,14 +1,14 @@
 # protocol-zig
 
 Minecraft: Bedrock Edition packet codecs for Zig: every packet of protocol
-**2225** (Minecraft **1.26.60**), decoded into typed fields and encoded back
+**2259** (Minecraft **1.26.70**), decoded into typed fields and encoded back
 byte for byte.
 
 protocol-zig supports **one stable protocol at a time**. When a new stable
 protocol ships, the library moves to it and the old one is dropped; there is
 no multi-version support.
 
-- **Complete:** all 239 packets have generated codecs; none are opaque payloads.
+- **Complete:** all 244 packets have generated codecs; none are opaque payloads.
 - **Zero-copy:** decoding never allocates. Strings, byte arrays, NBT and lists
   borrow the input buffer.
 - **Strict:** canonical varints and booleans only, schema bounds enforced,
@@ -227,9 +227,7 @@ and no vanilla capture has settled it yet. protocol-zig follows the schema
 `tools/differential/accepted-divergences.json`:
 
 - Event (65)
-- CameraInstruction spline type (300)
-- CameraSpline (338)
-- ClientboundAttributeLayerSync (345)
+- CraftingData molang descriptors (52), see below
 
 Two narrower cases:
 
@@ -238,7 +236,10 @@ Two narrower cases:
   and above.
 - **Crafting ingredients** are the one place protocol-zig departs from the
   schema: its map form cannot express molang descriptors, so a hand-written
-  codec reads them the way gophertunnel and CloudburstMC do.
+  codec reads them the way PocketMine BedrockProtocol and CloudburstMC do.
+  gophertunnel reads a `tags` kind with an aux value instead.
+- **PlayerVideoCapture (324)** carries its payload union twice, as Mojang's
+  docs list it. protocol-zig keeps both copies; gophertunnel keeps the last.
 
 ## Development
 

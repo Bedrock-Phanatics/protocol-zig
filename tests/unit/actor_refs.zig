@@ -86,7 +86,7 @@ test "other actors and absent references are left alone" {
     var other = try roundTrip(&buffer, .{ .take_item_actor = .{ .item_runtime_id = 8, .actor_runtime_id = 9 } });
     try std.testing.expect(!try actor_refs.rewrite(arena.allocator(), &other.packet, Swap{}));
 
-    var block = try roundTrip(&buffer, .{ .command_block_update = .{ .target = .{ .entity_command_target = 7 }, .command = "", .last_output = "", .name = "", .filtered_name = "", .track_output = false, .tick_delay = 0, .execute_on_first_tick = false } });
+    var block = try roundTrip(&buffer, .{ .command_block_update = .{ .target = .{ .entity_command_target = 7 }, .command = "", .last_output = "", .name = "", .filtered_name = "", .track_output = false, .tick_delay = 0, .execute_on_first_tick = false, .last_output_is_raw_message = false } });
     try std.testing.expect(try actor_refs.rewrite(arena.allocator(), &block.packet, Swap{}));
     try std.testing.expectEqual(@as(u64, 900), block.packet.command_block_update.target.entity_command_target);
 }

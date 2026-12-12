@@ -8,7 +8,7 @@ const DecodeError = codec.DecodeError;
 const EncodeError = codec.EncodeError;
 
 pub const Packet = struct {
-    actor_data_flag: codec.Bitset(131),
+    actor_data_flag: codec.Bitset(133),
     actor_bounding_box: [3]f32,
     movement_attributes: [9]f32,
     actor_unique_id: i64,
@@ -20,7 +20,7 @@ pub const Packet = struct {
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
-        value.actor_data_flag = try codec.Bitset(131).decode(r);
+        value.actor_data_flag = try codec.Bitset(133).decode(r);
         for (&value.actor_bounding_box) |*item| {
             item.* = try r.readF32();
         }

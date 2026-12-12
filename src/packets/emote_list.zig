@@ -20,6 +20,7 @@ pub const Packet = struct {
         value.runtime_id = try r.readVarU64();
         value.emote_piece_ids = blk: {
             const count = try r.readCount(.var_u32);
+            if (count > 6) return codec.failure.invalid("EmoteList.emote_piece_ids", count, 6);
             break :blk try codec.List([16]u8, codec.Prim(.uuid)).decode(r, count);
         };
         return value;
@@ -27,6 +28,7 @@ pub const Packet = struct {
 
     pub fn encode(self: Packet, w: anytype) EncodeError!void {
         try w.writeVarU64(self.runtime_id);
+        if (self.emote_piece_ids.len > 6) return codec.failure.invalid("EmoteList.emote_piece_ids", self.emote_piece_ids.len, 6);
         try w.writeCount(.var_u32, self.emote_piece_ids.len);
         try self.emote_piece_ids.encode(w);
     }

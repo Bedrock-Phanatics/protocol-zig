@@ -12,6 +12,7 @@ pub const Packet = struct {
     structure_data: StructureEditorData,
     trigger: bool,
     is_waterlogged: bool,
+    keep_structure_void: bool,
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
@@ -19,6 +20,7 @@ pub const Packet = struct {
         value.structure_data = try StructureEditorData.decode(r);
         value.trigger = try r.readBool();
         value.is_waterlogged = try r.readBool();
+        value.keep_structure_void = try r.readBool();
         return value;
     }
 
@@ -27,6 +29,7 @@ pub const Packet = struct {
         try self.structure_data.encode(w);
         try w.writeBool(self.trigger);
         try w.writeBool(self.is_waterlogged);
+        try w.writeBool(self.keep_structure_void);
     }
 };
 

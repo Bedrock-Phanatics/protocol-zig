@@ -47,7 +47,7 @@ pub const PlayerActionType = enum(i32) {
     stopflying = 35,
     clientackserverdata = 36,
     startusingitem = 37,
-    internalupdate = 38,
+    swap_offhand = 38,
     count = 39,
     _,
 

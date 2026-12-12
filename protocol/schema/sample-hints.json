@@ -404,11 +404,12 @@
     },
     "SerializedSkinRef.trusted_skin_flag": {
       "strings": [
-        "true",
-        "false"
+        "True",
+        "False",
+        "Unset"
       ],
-      "reason": "gophertunnel parses the trust flag text as a boolean and re-encodes it as true or false.",
-      "evidence": "https://github.com/Sandertv/gophertunnel/blob/e75d578f7dd986712ab5e2e15b0c3eec93e4ff6a/minecraft/protocol/skin.go#L113"
+      "reason": "gophertunnel parses the trust flag text case-insensitively and re-encodes it as True, False or Unset.",
+      "evidence": "https://github.com/Sandertv/gophertunnel/blob/cd60f72a0082432c58772131becb78b4bfe57de1/minecraft/protocol/skin.go#L114"
     },
     "InventoryTransaction.legacy_request_id": {
       "generator": "legacy_request_id",
@@ -481,6 +482,35 @@
       "max": 8388607,
       "reason": "gophertunnel converts the fixed-point sound position through float32, which is exact only below 2^24.",
       "evidence": "https://github.com/Sandertv/gophertunnel/blob/e75d578f7dd986712ab5e2e15b0c3eec93e4ff6a/minecraft/protocol/reader.go"
+    },
+    "ClientboundPlayAudioContent.playback_type": {
+      "strings": [
+        "music",
+        "sound",
+        "concurrentmusic"
+      ],
+      "reason": "gophertunnel maps this string to an enum and rejects other values; the schema types it as free text, so protocol-zig keeps it open and the corpus stays within the oracle's vocabulary.",
+      "evidence": "https://github.com/Sandertv/gophertunnel/blob/cd60f72a0082432c58772131becb78b4bfe57de1/minecraft/protocol/audio_content.go#L12"
+    },
+    "ClientboundOnlineMusicPlaybackResponse.state": {
+      "strings": [
+        "local",
+        "online",
+        "notfound",
+        "pending"
+      ],
+      "reason": "gophertunnel maps this string to an enum and rejects other values; the schema types it as free text, so protocol-zig keeps it open and the corpus stays within the oracle's vocabulary.",
+      "evidence": "https://github.com/Sandertv/gophertunnel/blob/cd60f72a0082432c58772131becb78b4bfe57de1/minecraft/protocol/audio_content.go#L54"
+    },
+    "MusicPlaybackFailureEntry.state": {
+      "strings": [
+        "local",
+        "online",
+        "notfound",
+        "pending"
+      ],
+      "reason": "gophertunnel maps this string to an enum and rejects other values; the schema types it as free text, so protocol-zig keeps it open and the corpus stays within the oracle's vocabulary.",
+      "evidence": "https://github.com/Sandertv/gophertunnel/blob/cd60f72a0082432c58772131becb78b4bfe57de1/minecraft/protocol/audio_content.go#L54"
     }
   }
 }

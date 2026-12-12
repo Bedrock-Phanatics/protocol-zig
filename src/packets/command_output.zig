@@ -60,6 +60,7 @@ pub const CommandOutputMessage = struct {
     message_id: []const u8,
     successful: bool,
     parameters: codec.List([]const u8, codec.Prim(.string)),
+    raw_message: ?[]const u8,
 
     pub fn decode(r: *Reader) DecodeError!CommandOutputMessage {
         var value: CommandOutputMessage = undefined;
@@ -69,6 +70,7 @@ pub const CommandOutputMessage = struct {
             const count = try r.readCount(.var_u32);
             break :blk try codec.List([]const u8, codec.Prim(.string)).decode(r, count);
         };
+        value.raw_message = if (try r.readBool()) try r.readString() else null;
         return value;
     }
 
@@ -77,5 +79,9 @@ pub const CommandOutputMessage = struct {
         try w.writeBool(self.successful);
         try w.writeCount(.var_u32, self.parameters.len);
         try self.parameters.encode(w);
+        try w.writeBool(self.raw_message != null);
+        if (self.raw_message) |present| {
+            try w.writeString(present);
+        }
     }
 };

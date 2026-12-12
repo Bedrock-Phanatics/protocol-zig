@@ -6,30 +6,159 @@ const Reader = codec.Reader;
 const DecodeError = codec.DecodeError;
 const EncodeError = codec.EncodeError;
 
-/// Wire type `SkinImage`.
-pub const SkinImage = struct {
-    width: u32,
-    height: u32,
-    image_bytes: []const u8,
+/// Wire type `AnimatedImageData`.
+pub const AnimatedImageData = struct {
+    skin_image: types.SkinImage,
+    animated_texture_type: PersonaAnimatedTextureType,
+    frames: f32,
+    animation_expression: PersonaAnimationExpression,
 
-    pub fn decode(r: *Reader) DecodeError!SkinImage {
-        var value: SkinImage = undefined;
-        value.width = try r.readU32();
-        if (value.width > 4096) return error.InvalidValue;
-        value.height = try r.readU32();
-        if (value.height > 4096) return error.InvalidValue;
-        value.image_bytes = try r.readBoundedByteArray("SkinImage.image_bytes", 67108864);
-        if (!codec.lengthIsProduct(value.image_bytes.len, .{ value.width, value.height }, 4)) return error.InvalidValue;
+    pub fn decode(r: *Reader) DecodeError!AnimatedImageData {
+        var value: AnimatedImageData = undefined;
+        value.skin_image = try types.SkinImage.decode(r);
+        value.animated_texture_type = try PersonaAnimatedTextureType.decode(r);
+        value.frames = try r.readF32();
+        value.animation_expression = try PersonaAnimationExpression.decode(r);
         return value;
     }
 
-    pub fn encode(self: SkinImage, w: anytype) EncodeError!void {
-        if (!codec.lengthIsProduct(self.image_bytes.len, .{ self.width, self.height }, 4)) return error.InvalidValue;
-        if (self.width > 4096) return error.InvalidValue;
-        try w.writeU32(self.width);
-        if (self.height > 4096) return error.InvalidValue;
-        try w.writeU32(self.height);
-        if (self.image_bytes.len > 67108864) return codec.failure.invalid("SkinImage.image_bytes", self.image_bytes.len, 67108864);
-        try w.writeByteArray(self.image_bytes);
+    pub fn encode(self: AnimatedImageData, w: anytype) EncodeError!void {
+        try self.skin_image.encode(w);
+        try self.animated_texture_type.encode(w);
+        try w.writeF32(self.frames);
+        try self.animation_expression.encode(w);
+    }
+};
+
+/// Wire type `AnimationMode`.
+pub const AnimationMode = enum(u8) {
+    none = 0,
+    layers = 1,
+    blocks = 2,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!AnimationMode {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: AnimationMode, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
+    }
+};
+
+/// Wire type `persona::AnimatedTextureType`.
+pub const PersonaAnimatedTextureType = enum(u32) {
+    none = 0,
+    face = 1,
+    body32x32 = 2,
+    body128x128 = 3,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!PersonaAnimatedTextureType {
+        return @fromBackingInt(@intCast(try r.readVarU32()));
+    }
+
+    pub fn encode(self: PersonaAnimatedTextureType, w: anytype) EncodeError!void {
+        try w.writeVarU32(@backingInt(self));
+    }
+};
+
+/// Wire type `persona::AnimationExpression`.
+pub const PersonaAnimationExpression = enum(u32) {
+    linear = 0,
+    blinking = 1,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!PersonaAnimationExpression {
+        return @fromBackingInt(@intCast(try r.readVarU32()));
+    }
+
+    pub fn encode(self: PersonaAnimationExpression, w: anytype) EncodeError!void {
+        try w.writeVarU32(@backingInt(self));
+    }
+};
+
+/// Wire type `SharedTypes::persona::ArmSizeType`.
+pub const PersonaArmSizeType = enum(u8) {
+    slim = 0,
+    wide = 1,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!PersonaArmSizeType {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: PersonaArmSizeType, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
+    }
+};
+
+/// Wire type `SerializedPersonaPieceHandle`.
+pub const PersonaPiece = struct {
+    piece_id: []const u8,
+    piece_type: PersonaPieceType,
+    pack_id: [16]u8,
+    is_default_piece: bool,
+    product_id: []const u8,
+
+    pub fn decode(r: *Reader) DecodeError!PersonaPiece {
+        var value: PersonaPiece = undefined;
+        value.piece_id = try r.readString();
+        value.piece_type = try PersonaPieceType.decode(r);
+        value.pack_id = try r.readUuid();
+        value.is_default_piece = try r.readBool();
+        value.product_id = try r.readString();
+        return value;
+    }
+
+    pub fn encode(self: PersonaPiece, w: anytype) EncodeError!void {
+        try w.writeString(self.piece_id);
+        try self.piece_type.encode(w);
+        try w.writeUuid(self.pack_id);
+        try w.writeBool(self.is_default_piece);
+        try w.writeString(self.product_id);
+    }
+};
+
+/// Wire type `SharedTypes::persona::PieceType`.
+pub const PersonaPieceType = enum(u32) {
+    unknown = 0,
+    skeleton = 1,
+    body = 2,
+    skin = 3,
+    bottom = 4,
+    feet = 5,
+    dress = 6,
+    top = 7,
+    high_pants = 8,
+    hands = 9,
+    outerwear = 10,
+    facialhair = 11,
+    mouth = 12,
+    eyes = 13,
+    hair = 14,
+    hood = 15,
+    back = 16,
+    faceaccessory = 17,
+    head = 18,
+    legs = 19,
+    leftleg = 20,
+    rightleg = 21,
+    arms = 22,
+    leftarm = 23,
+    rightarm = 24,
+    capes = 25,
+    classicskin = 26,
+    emote = 27,
+    co_co = 28,
+    unsupported = 29,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!PersonaPieceType {
+        return @fromBackingInt(@intCast(try r.readU32()));
+    }
+
+    pub fn encode(self: PersonaPieceType, w: anytype) EncodeError!void {
+        try w.writeU32(@backingInt(self));
     }
 };

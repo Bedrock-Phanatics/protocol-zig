@@ -141,7 +141,8 @@ pub const InputMode = enum(u32) {
     touch = 2,
     gamepad = 3,
     motioncontroller = 4,
-    count = 5,
+    game_pad_and_mouse = 5,
+    count = 6,
     _,
 
     pub fn decode(r: *Reader) DecodeError!InputMode {
@@ -157,7 +158,7 @@ pub const InputMode = enum(u32) {
 pub const ItemStackRequestData = struct {
     client_request_id: i32,
     actions: codec.List(types.StackRequestAction, types.StackRequestAction),
-    strings_to_filter: codec.List([]const u8, ItemStackRequestDataStringsToFilterItemCodec),
+    strings_to_filter: codec.List([]const u8, codec.Prim(.string)),
     strings_to_filter_origin: types.TextProcessingEventOrigin,
 
     pub fn decode(r: *Reader) DecodeError!ItemStackRequestData {
@@ -172,7 +173,7 @@ pub const ItemStackRequestData = struct {
         value.strings_to_filter = blk: {
             const count = try r.readCount(.var_u32);
             if (count > 256) return codec.failure.invalid("ItemStackRequestData.strings_to_filter", count, 256);
-            break :blk try codec.List([]const u8, ItemStackRequestDataStringsToFilterItemCodec).decode(r, count);
+            break :blk try codec.List([]const u8, codec.Prim(.string)).decode(r, count);
         };
         value.strings_to_filter_origin = try types.TextProcessingEventOrigin.decode(r);
         return value;
@@ -310,7 +311,7 @@ pub const PlayerAuthInputInputData = enum(i32) {
     sneakreleasedraw = 62,
     sneakpressedraw = 63,
     sneakcurrentraw = 64,
-    internalupdate = 65,
+    swap_offhand = 65,
     _,
 
     pub fn decode(r: *Reader) DecodeError!PlayerAuthInputInputData {
@@ -340,19 +341,5 @@ pub const PlayerBlockAction = struct {
         try self.player_action_type.encode(w);
         try w.writeBlockPosition(self.position);
         try w.writeVarI32(self.facing);
-    }
-};
-
-const ItemStackRequestDataStringsToFilterItemCodec = struct {
-    pub fn decode(r: *Reader) DecodeError![]const u8 {
-        var value: []const u8 = undefined;
-        value = try r.readString();
-        if (value.len > 1000) return codec.failure.invalid("PlayerAuthInput.raw_move_vector", value.len, 1000);
-        return value;
-    }
-
-    pub fn encode(value: []const u8, w: anytype) EncodeError!void {
-        if (value.len > 1000) return codec.failure.invalid("PlayerAuthInput.raw_move_vector", value.len, 1000);
-        try w.writeString(value);
     }
 };

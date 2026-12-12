@@ -24,50 +24,86 @@ pub const Packet = struct {
     }
 };
 
-pub const SoundDataEvent = union(enum(u8)) {
-    stop: SoundDataEventStop,
-    set_volume: f32,
-    set_pitch: f32,
+pub const SoundDataEvent = union(enum(u32)) {
+    stop: SoundDataEventType,
+    set_volume: SoundDataEventSetVolume,
+    set_pitch: SoundDataEventSetPitch,
     fade: SoundDataEventFade,
-    seek_to: f32,
-    pause: SoundDataEventPause,
-    @"resume": SoundDataEventResume,
+    seek_to: SoundDataEventSeekTo,
+    pause: SoundDataEventType,
+    @"resume": SoundDataEventType,
 
     pub fn decode(r: *Reader) DecodeError!SoundDataEvent {
-        switch (try r.readU8()) {
-            0 => return .{ .stop = try SoundDataEventStop.decode(r) },
-            1 => return .{ .set_volume = try r.readF32() },
-            2 => return .{ .set_pitch = try r.readF32() },
+        switch (try r.readVarU32()) {
+            0 => {
+                var value: SoundDataEventType = undefined;
+                value = try SoundDataEventType.decode(r);
+                switch (value) {
+                    .stop => {},
+                    else => return error.InvalidValue,
+                }
+                return .{ .stop = value };
+            },
+            1 => return .{ .set_volume = try SoundDataEventSetVolume.decode(r) },
+            2 => return .{ .set_pitch = try SoundDataEventSetPitch.decode(r) },
             3 => return .{ .fade = try SoundDataEventFade.decode(r) },
-            4 => return .{ .seek_to = try r.readF32() },
-            5 => return .{ .pause = try SoundDataEventPause.decode(r) },
-            6 => return .{ .@"resume" = try SoundDataEventResume.decode(r) },
+            4 => return .{ .seek_to = try SoundDataEventSeekTo.decode(r) },
+            5 => {
+                var value: SoundDataEventType = undefined;
+                value = try SoundDataEventType.decode(r);
+                switch (value) {
+                    .pause => {},
+                    else => return error.InvalidValue,
+                }
+                return .{ .pause = value };
+            },
+            6 => {
+                var value: SoundDataEventType = undefined;
+                value = try SoundDataEventType.decode(r);
+                switch (value) {
+                    .@"resume" => {},
+                    else => return error.InvalidValue,
+                }
+                return .{ .@"resume" = value };
+            },
             else => return error.InvalidEnum,
         }
     }
 
     pub fn encode(self: SoundDataEvent, w: anytype) EncodeError!void {
-        try w.writeU8(@backingInt(self));
+        try w.writeVarU32(@backingInt(self));
         switch (self) {
             .stop => |value| {
+                switch (value) {
+                    .stop => {},
+                    else => return error.InvalidValue,
+                }
                 try value.encode(w);
             },
             .set_volume => |value| {
-                try w.writeF32(value);
+                try value.encode(w);
             },
             .set_pitch => |value| {
-                try w.writeF32(value);
+                try value.encode(w);
             },
             .fade => |value| {
                 try value.encode(w);
             },
             .seek_to => |value| {
-                try w.writeF32(value);
+                try value.encode(w);
             },
             .pause => |value| {
+                switch (value) {
+                    .pause => {},
+                    else => return error.InvalidValue,
+                }
                 try value.encode(w);
             },
             .@"resume" => |value| {
+                switch (value) {
+                    .@"resume" => {},
+                    else => return error.InvalidValue,
+                }
                 try value.encode(w);
             },
         }
@@ -76,57 +112,127 @@ pub const SoundDataEvent = union(enum(u8)) {
 
 /// Wire type `SoundDataEvent::Fade`.
 pub const SoundDataEventFade = struct {
+    type: SoundDataEventType,
     duration: f32,
     target_volume: f32,
 
     pub fn decode(r: *Reader) DecodeError!SoundDataEventFade {
         var value: SoundDataEventFade = undefined;
+        value.type = try SoundDataEventType.decode(r);
+        switch (value.type) {
+            .fade => {},
+            else => return error.InvalidValue,
+        }
         value.duration = try r.readF32();
         value.target_volume = try r.readF32();
         return value;
     }
 
     pub fn encode(self: SoundDataEventFade, w: anytype) EncodeError!void {
+        switch (self.type) {
+            .fade => {},
+            else => return error.InvalidValue,
+        }
+        try self.type.encode(w);
         try w.writeF32(self.duration);
         try w.writeF32(self.target_volume);
     }
 };
 
-/// Wire type `SoundDataEvent::Pause`.
-pub const SoundDataEventPause = struct {
-    pub fn decode(r: *Reader) DecodeError!SoundDataEventPause {
-        _ = r;
-        return .{};
+/// Wire type `SoundDataEvent::SeekTo`.
+pub const SoundDataEventSeekTo = struct {
+    type: SoundDataEventType,
+    seconds: f32,
+
+    pub fn decode(r: *Reader) DecodeError!SoundDataEventSeekTo {
+        var value: SoundDataEventSeekTo = undefined;
+        value.type = try SoundDataEventType.decode(r);
+        switch (value.type) {
+            .seek_to => {},
+            else => return error.InvalidValue,
+        }
+        value.seconds = try r.readF32();
+        return value;
     }
 
-    pub fn encode(self: SoundDataEventPause, w: anytype) EncodeError!void {
-        _ = self;
-        _ = w;
+    pub fn encode(self: SoundDataEventSeekTo, w: anytype) EncodeError!void {
+        switch (self.type) {
+            .seek_to => {},
+            else => return error.InvalidValue,
+        }
+        try self.type.encode(w);
+        try w.writeF32(self.seconds);
     }
 };
 
-/// Wire type `SoundDataEvent::Resume`.
-pub const SoundDataEventResume = struct {
-    pub fn decode(r: *Reader) DecodeError!SoundDataEventResume {
-        _ = r;
-        return .{};
+/// Wire type `SoundDataEvent::SetPitch`.
+pub const SoundDataEventSetPitch = struct {
+    type: SoundDataEventType,
+    pitch: f32,
+
+    pub fn decode(r: *Reader) DecodeError!SoundDataEventSetPitch {
+        var value: SoundDataEventSetPitch = undefined;
+        value.type = try SoundDataEventType.decode(r);
+        switch (value.type) {
+            .set_pitch => {},
+            else => return error.InvalidValue,
+        }
+        value.pitch = try r.readF32();
+        return value;
     }
 
-    pub fn encode(self: SoundDataEventResume, w: anytype) EncodeError!void {
-        _ = self;
-        _ = w;
+    pub fn encode(self: SoundDataEventSetPitch, w: anytype) EncodeError!void {
+        switch (self.type) {
+            .set_pitch => {},
+            else => return error.InvalidValue,
+        }
+        try self.type.encode(w);
+        try w.writeF32(self.pitch);
     }
 };
 
-/// Wire type `SoundDataEvent::Stop`.
-pub const SoundDataEventStop = struct {
-    pub fn decode(r: *Reader) DecodeError!SoundDataEventStop {
-        _ = r;
-        return .{};
+/// Wire type `SoundDataEvent::SetVolume`.
+pub const SoundDataEventSetVolume = struct {
+    type: SoundDataEventType,
+    volume: f32,
+
+    pub fn decode(r: *Reader) DecodeError!SoundDataEventSetVolume {
+        var value: SoundDataEventSetVolume = undefined;
+        value.type = try SoundDataEventType.decode(r);
+        switch (value.type) {
+            .set_volume => {},
+            else => return error.InvalidValue,
+        }
+        value.volume = try r.readF32();
+        return value;
     }
 
-    pub fn encode(self: SoundDataEventStop, w: anytype) EncodeError!void {
-        _ = self;
-        _ = w;
+    pub fn encode(self: SoundDataEventSetVolume, w: anytype) EncodeError!void {
+        switch (self.type) {
+            .set_volume => {},
+            else => return error.InvalidValue,
+        }
+        try self.type.encode(w);
+        try w.writeF32(self.volume);
+    }
+};
+
+/// Wire type `SoundDataEventType`.
+pub const SoundDataEventType = enum(u8) {
+    stop = 0,
+    set_volume = 1,
+    set_pitch = 2,
+    fade = 3,
+    seek_to = 4,
+    pause = 5,
+    @"resume" = 6,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!SoundDataEventType {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: SoundDataEventType, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
     }
 };

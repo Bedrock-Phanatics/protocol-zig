@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "target": {
-    "minecraft_version": "1.26.60",
-    "protocol_version": 2225
+    "minecraft_version": "1.26.70",
+    "protocol_version": 2259
   },
   "sources": [
     {
       "id": "protocolgen",
       "repository": "https://github.com/cinnabar-mc/protocolgen",
-      "revision": "cb7319a9e6275dfe7739e780c10d7bcf3e292c44",
-      "path": "generated/1.26.60/manifest.json",
-      "sha256": "sha256:44bb0819bd92c863eb6050309e3c78b275fb5a1e3ce4369c97f07e62c44e2732"
+      "revision": "d975f478d8163051c4d28b4d0aafc976b5e46674",
+      "path": "generated/1.26.70/manifest.json",
+      "sha256": "sha256:723e3305f5809e9f209323f5576101ec116d544dad466a59cafe4a9c0e9567ec"
     },
     {
       "id": "gophertunnel",
@@ -238,10 +238,11 @@
           }
         },
         {
-          "name": "include_editor_packs",
-          "wire": "Include Editor Packs",
+          "name": "editor_pack_types",
+          "wire": "Editor Pack Types",
           "type": {
-            "kind": "bool"
+            "kind": "ref",
+            "ref": "EditorPackType"
           }
         }
       ]
@@ -3253,6 +3254,13 @@
           "type": {
             "kind": "bool"
           }
+        },
+        {
+          "name": "last_output_is_raw_message",
+          "wire": "Last Output Is Raw Message",
+          "type": {
+            "kind": "bool"
+          }
         }
       ]
     },
@@ -3592,6 +3600,17 @@
               "ref": "GatheringJoinInfo"
             }
           }
+        },
+        {
+          "name": "server_transfer_settings",
+          "wire": "Server Transfer Settings",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "ref",
+              "ref": "TransferPlayerUiOptions"
+            }
+          }
         }
       ]
     },
@@ -3664,6 +3683,26 @@
             "kind": "optional",
             "value": {
               "kind": "f32le"
+            }
+          }
+        },
+        {
+          "name": "start_delay_seconds",
+          "wire": "Start Delay Seconds",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "f32le"
+            }
+          }
+        },
+        {
+          "name": "attach_options",
+          "wire": "Attach Options",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "var_u64"
             }
           }
         }
@@ -3825,6 +3864,13 @@
         {
           "name": "is_waterlogged",
           "wire": "IsWaterlogged",
+          "type": {
+            "kind": "bool"
+          }
+        },
+        {
+          "name": "keep_structure_void",
+          "wire": "KeepStructureVoid",
           "type": {
             "kind": "bool"
           }
@@ -5267,6 +5313,14 @@
           "type": {
             "kind": "f32le"
           }
+        },
+        {
+          "name": "sctp_recovery_profile",
+          "wire": "SCTP Recovery Profile",
+          "type": {
+            "kind": "ref",
+            "ref": "SctpRecoveryProfile"
+          }
         }
       ]
     },
@@ -5663,7 +5717,8 @@
             "prefix": "var_u32",
             "element": {
               "kind": "uuid"
-            }
+            },
+            "max_items": 6
           }
         }
       ]
@@ -5950,7 +6005,8 @@
             "element": {
               "kind": "string",
               "prefix": "var_u32"
-            }
+            },
+            "max_items": 16
           }
         }
       ]
@@ -6085,103 +6141,6 @@
           "wire": "Property Data",
           "type": {
             "kind": "nbt"
-          }
-        }
-      ]
-    },
-    {
-      "id": 166,
-      "name": "AddVolumeEntity",
-      "wire": "AddVolumeEntityPacket",
-      "directions": [
-        "server"
-      ],
-      "fields": [
-        {
-          "name": "entity_network_id",
-          "wire": "Entity Network Id",
-          "type": {
-            "kind": "var_u32"
-          }
-        },
-        {
-          "name": "components",
-          "wire": "Components",
-          "type": {
-            "kind": "nbt"
-          }
-        },
-        {
-          "name": "json_identifier",
-          "wire": "JSON Identifier",
-          "type": {
-            "kind": "string",
-            "prefix": "var_u32",
-            "min_len": 1
-          }
-        },
-        {
-          "name": "instance_name",
-          "wire": "Instance Name",
-          "type": {
-            "kind": "string",
-            "prefix": "var_u32",
-            "min_len": 1
-          }
-        },
-        {
-          "name": "min_bounds",
-          "wire": "Min Bounds",
-          "type": {
-            "kind": "ref",
-            "ref": "BlockPos"
-          }
-        },
-        {
-          "name": "max_bounds",
-          "wire": "Max Bounds",
-          "type": {
-            "kind": "ref",
-            "ref": "BlockPos"
-          }
-        },
-        {
-          "name": "dimension_type",
-          "wire": "Dimension Type",
-          "type": {
-            "kind": "zigzag_i32"
-          }
-        },
-        {
-          "name": "engine_version",
-          "wire": "Engine Version",
-          "type": {
-            "kind": "string",
-            "prefix": "var_u32"
-          }
-        }
-      ]
-    },
-    {
-      "id": 167,
-      "name": "RemoveVolumeEntity",
-      "wire": "RemoveVolumeEntityPacket",
-      "directions": [
-        "server"
-      ],
-      "fields": [
-        {
-          "name": "entity_network_id",
-          "wire": "Entity Network Id",
-          "type": {
-            "kind": "var_u32"
-          }
-        },
-        {
-          "name": "dimension_type",
-          "wire": "Dimension Type",
-          "type": {
-            "kind": "zigzag_i32"
           }
         }
       ]
@@ -6545,8 +6504,7 @@
             "prefix": "var_u32",
             "key": {
               "kind": "string",
-              "prefix": "var_u32",
-              "max_len": 256
+              "prefix": "var_u32"
             },
             "value": {
               "kind": "ref",
@@ -6861,10 +6819,19 @@
           }
         },
         {
-          "name": "payload",
-          "wire": "Payload",
+          "name": "raw_variant_name",
+          "wire": "Raw Variant Name",
           "type": {
-            "kind": "nbt"
+            "kind": "string",
+            "prefix": "var_u32"
+          }
+        },
+        {
+          "name": "raw_variant_data",
+          "wire": "Raw Variant Data",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32"
           }
         }
       ]
@@ -7480,7 +7447,8 @@
             "element": {
               "kind": "ref",
               "ref": "MemoryCategoryCounter"
-            }
+            },
+            "max_items": 111
           }
         },
         {
@@ -7531,7 +7499,8 @@
             "element": {
               "kind": "ref",
               "ref": "WhiskerScopeDataSummary"
-            }
+            },
+            "max_items": 33
           }
         }
       ]
@@ -7611,7 +7580,8 @@
             "element": {
               "kind": "ref",
               "ref": "FullContainerName"
-            }
+            },
+            "max_items": 1000
           }
         }
       ]
@@ -7745,7 +7715,7 @@
           "wire": "Actor Data Flag",
           "type": {
             "kind": "bitset",
-            "len": 131
+            "len": 133
           }
         },
         {
@@ -7827,8 +7797,16 @@
       ],
       "fields": [
         {
+          "name": "leading_action",
+          "wire": "Start Video Capture",
+          "type": {
+            "kind": "ref",
+            "ref": "PlayerVideoCaptureAction"
+          }
+        },
+        {
           "name": "action",
-          "wire": "Action",
+          "wire": "Stop Video Capture",
           "type": {
             "kind": "ref",
             "ref": "PlayerVideoCaptureAction"
@@ -8841,6 +8819,245 @@
               "ref": "AudioContentRegistrationEntry"
             },
             "max_items": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": 361,
+      "name": "Chat",
+      "wire": "ChatPacket",
+      "directions": [
+        "client",
+        "server"
+      ],
+      "fields": [
+        {
+          "name": "signed_chat",
+          "wire": "Signed Chat",
+          "type": {
+            "kind": "ref",
+            "ref": "ChatSignedChat"
+          }
+        },
+        {
+          "name": "room_id",
+          "wire": "Room Id",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32",
+              "max_len": 128
+            }
+          }
+        },
+        {
+          "name": "formatting",
+          "wire": "Formatting",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "ref",
+              "ref": "ChatFormatting"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 362,
+      "name": "ServerboundRequestOnlineMusicPlayback",
+      "wire": "ServerboundRequestOnlineMusicPlaybackPacket",
+      "directions": [
+        "client"
+      ],
+      "fields": [
+        {
+          "name": "request_id",
+          "wire": "Request ID",
+          "type": {
+            "kind": "u32le",
+            "min": 0
+          }
+        },
+        {
+          "name": "sound_event_name",
+          "wire": "Sound Event Name",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "min_len": 1,
+            "max_len": 256
+          }
+        }
+      ]
+    },
+    {
+      "id": 363,
+      "name": "ClientboundOnlineMusicPlaybackResponse",
+      "wire": "ClientboundOnlineMusicPlaybackResponsePacket",
+      "directions": [
+        "server"
+      ],
+      "fields": [
+        {
+          "name": "request_id",
+          "wire": "Request ID",
+          "type": {
+            "kind": "u32le",
+            "min": 0
+          }
+        },
+        {
+          "name": "state",
+          "wire": "State",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32"
+          }
+        },
+        {
+          "name": "shared_metadata",
+          "wire": "Shared Metadata",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 32768
+          }
+        },
+        {
+          "name": "playback_content",
+          "wire": "Playback Content",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 32768
+          }
+        }
+      ]
+    },
+    {
+      "id": 364,
+      "name": "PlayerToggleArmorVisibilityRequest",
+      "wire": "PlayerToggleArmorVisibilityRequestPacket",
+      "directions": [
+        "client"
+      ],
+      "fields": [
+        {
+          "name": "hide_armor",
+          "wire": "Hide Armor",
+          "type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    },
+    {
+      "id": 365,
+      "name": "ClientboundMusicPlaybackFailure",
+      "wire": "ClientboundMusicPlaybackFailurePacket",
+      "directions": [
+        "server"
+      ],
+      "fields": [
+        {
+          "name": "failures",
+          "wire": "Failures",
+          "type": {
+            "kind": "list",
+            "prefix": "var_u32",
+            "element": {
+              "kind": "ref",
+              "ref": "MusicPlaybackFailureEntry"
+            },
+            "max_items": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": 366,
+      "name": "VirtualContainerOpen",
+      "wire": "VirtualContainerOpenPacket",
+      "directions": [
+        "server"
+      ],
+      "fields": [
+        {
+          "name": "container_id",
+          "wire": "Container Id",
+          "type": {
+            "kind": "u8",
+            "min": 0,
+            "max": 255
+          }
+        },
+        {
+          "name": "session_id",
+          "wire": "Session Id",
+          "type": {
+            "kind": "var_u64",
+            "min": 1
+          }
+        },
+        {
+          "name": "title",
+          "wire": "Title",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 256
+          }
+        },
+        {
+          "name": "slots",
+          "wire": "Slots",
+          "type": {
+            "kind": "list",
+            "prefix": "var_u32",
+            "element": {
+              "kind": "ref",
+              "ref": "NetworkItemStackDescriptor"
+            },
+            "min_items": 1,
+            "max_items": 54
+          }
+        }
+      ]
+    },
+    {
+      "id": 367,
+      "name": "VirtualContainerClose",
+      "wire": "VirtualContainerClosePacket",
+      "directions": [
+        "client",
+        "server"
+      ],
+      "fields": [
+        {
+          "name": "session_id",
+          "wire": "Session Id",
+          "type": {
+            "kind": "var_u64",
+            "min": 1
+          }
+        },
+        {
+          "name": "kind",
+          "wire": "Kind",
+          "type": {
+            "kind": "ref",
+            "ref": "VirtualContainerCloseKind"
+          }
+        },
+        {
+          "name": "cause",
+          "wire": "Cause",
+          "type": {
+            "kind": "ref",
+            "ref": "VirtualContainerCloseCause"
           }
         }
       ]
@@ -10006,7 +10223,7 @@
     {
       "name": "AnimatedImageData",
       "kind": "struct",
-      "domain": "misc",
+      "domain": "skin",
       "wire": [
         "AnimatedImageData"
       ],
@@ -10047,7 +10264,7 @@
     {
       "name": "AnimationMode",
       "kind": "enum",
-      "domain": "misc",
+      "domain": "skin",
       "wire": [
         "AnimationMode"
       ],
@@ -10395,6 +10612,27 @@
             "kind": "optional",
             "value": {
               "kind": "f32le"
+            }
+          }
+        },
+        {
+          "name": "start_delay_seconds",
+          "wire": "Start Delay Seconds",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "f32le"
+            }
+          }
+        },
+        {
+          "name": "attach_options",
+          "wire": "Attach Options",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "var_u64",
+              "min": 0
             }
           }
         }
@@ -11618,7 +11856,7 @@
     {
       "name": "BlockPos",
       "kind": "struct",
-      "domain": "block_pos",
+      "domain": "block",
       "wire": [
         "BlockPos"
       ],
@@ -12379,9 +12617,7 @@
               "prefix": "var_u32"
             },
             "value": {
-              "kind": "i32le",
-              "min": 0,
-              "max": 100
+              "kind": "i32le"
             }
           }
         },
@@ -12396,9 +12632,7 @@
               "prefix": "var_u32"
             },
             "value": {
-              "kind": "i32le",
-              "min": 0,
-              "max": 100
+              "kind": "i32le"
             }
           }
         },
@@ -12413,9 +12647,7 @@
               "prefix": "var_u32"
             },
             "value": {
-              "kind": "i32le",
-              "min": 0,
-              "max": 100
+              "kind": "i32le"
             }
           }
         },
@@ -12430,9 +12662,7 @@
               "prefix": "var_u32"
             },
             "value": {
-              "kind": "i32le",
-              "min": 0,
-              "max": 100
+              "kind": "i32le"
             }
           }
         },
@@ -12469,7 +12699,7 @@
       "wire": [
         "CameraAimAssist::TargetMode"
       ],
-      "repr": "i32le",
+      "repr": "u8",
       "values": [
         {
           "name": "angle",
@@ -13801,6 +14031,64 @@
       ]
     },
     {
+      "name": "ChatFormatting",
+      "kind": "struct",
+      "owner": "Chat",
+      "wire": [
+        "ChatPacketPayload::ChatFormatting"
+      ],
+      "fields": [
+        {
+          "name": "name_prefix",
+          "wire": "Name Prefix",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32",
+              "max_len": 64
+            }
+          }
+        },
+        {
+          "name": "name_postfix",
+          "wire": "Name Postfix",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32",
+              "max_len": 64
+            }
+          }
+        },
+        {
+          "name": "message_prefix",
+          "wire": "Message Prefix",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32",
+              "max_len": 64
+            }
+          }
+        },
+        {
+          "name": "message_postfix",
+          "wire": "Message Postfix",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32",
+              "max_len": 64
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "ChatRestrictionLevel",
       "kind": "enum",
       "owner": "StartGame",
@@ -13820,6 +14108,79 @@
         {
           "name": "disabled",
           "value": 2
+        }
+      ]
+    },
+    {
+      "name": "ChatSignedChat",
+      "kind": "struct",
+      "owner": "Chat",
+      "wire": [
+        "ChatPacketPayload::SignedChat"
+      ],
+      "fields": [
+        {
+          "name": "key_id",
+          "wire": "Key Id",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 128
+          }
+        },
+        {
+          "name": "sender_id",
+          "wire": "Sender Id",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 64
+          }
+        },
+        {
+          "name": "message_id",
+          "wire": "Message Id",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 64
+          }
+        },
+        {
+          "name": "scan_text",
+          "wire": "Scan Text",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 512
+          }
+        },
+        {
+          "name": "redacted_text",
+          "wire": "Redacted Text",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 512
+          }
+        },
+        {
+          "name": "author_name",
+          "wire": "Author Name",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 192
+          }
+        },
+        {
+          "name": "signature",
+          "wire": "Signature",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 256
+          }
         }
       ]
     },
@@ -13928,7 +14289,7 @@
             "kind": "string",
             "prefix": "var_u32",
             "min_len": 1,
-            "max_len": 1000
+            "max_len": 2000
           }
         }
       ]
@@ -14507,6 +14868,17 @@
             "kind": "list",
             "prefix": "var_u32",
             "element": {
+              "kind": "string",
+              "prefix": "var_u32"
+            }
+          }
+        },
+        {
+          "name": "raw_message",
+          "wire": "Raw Message",
+          "type": {
+            "kind": "optional",
+            "value": {
               "kind": "string",
               "prefix": "var_u32"
             }
@@ -15286,6 +15658,42 @@
         {
           "name": "sub_client_login_not_bound",
           "value": 150
+        },
+        {
+          "name": "session_runtime_error",
+          "value": 151
+        },
+        {
+          "name": "session_invalid_response",
+          "value": 152
+        },
+        {
+          "name": "session_network_error",
+          "value": 153
+        },
+        {
+          "name": "session_service_error",
+          "value": 154
+        },
+        {
+          "name": "session_service_unavailable",
+          "value": 155
+        },
+        {
+          "name": "session_throttled",
+          "value": 156
+        },
+        {
+          "name": "session_request_rejected",
+          "value": 157
+        },
+        {
+          "name": "session_unknown_error",
+          "value": 158
+        },
+        {
+          "name": "broken_data",
+          "value": 159
         }
       ]
     },
@@ -15605,20 +16013,24 @@
           "value": 66
         },
         {
-          "name": "reserved_container_a",
+          "name": "disc_press_block_container",
           "value": 67
         },
         {
-          "name": "reserved_container_b",
+          "name": "disc_press_dye_container",
           "value": 68
         },
         {
-          "name": "reserved_container_c",
+          "name": "disc_press_disc_container",
           "value": 69
         },
         {
-          "name": "reserved_container_d",
+          "name": "disc_press_result_preview_container",
           "value": 70
+        },
+        {
+          "name": "virtual_container",
+          "value": 71
         }
       ]
     },
@@ -15776,8 +16188,8 @@
           }
         },
         {
-          "name": "reserved_id",
-          "wire": "Reserved Id",
+          "name": "track_sound_event_id",
+          "wire": "Track Sound Event Id",
           "type": {
             "kind": "string",
             "prefix": "var_u32",
@@ -16598,23 +17010,13 @@
       ],
       "fields": [
         {
-          "name": "data_store_name",
-          "wire": "Data Store Name",
+          "name": "variable_name",
+          "wire": "Variable Name",
           "type": {
             "kind": "string",
             "prefix": "var_u32",
             "min_len": 1,
-            "max_len": 1000
-          }
-        },
-        {
-          "name": "property",
-          "wire": "Property",
-          "type": {
-            "kind": "string",
-            "prefix": "var_u32",
-            "min_len": 1,
-            "max_len": 1000
+            "max_len": 2000
           }
         },
         {
@@ -16622,16 +17024,15 @@
           "wire": "Update Count",
           "type": {
             "kind": "u32le",
-            "min": 0,
             "max": 4294967294
           }
         },
         {
-          "name": "the_new_property_value",
-          "wire": "The New Property Value",
+          "name": "the_new_variable_value",
+          "wire": "The New Variable Value",
           "type": {
             "kind": "ref",
-            "ref": "DynamicValue"
+            "ref": "DduiDataStoreUpdateData"
           }
         }
       ]
@@ -16645,32 +17046,13 @@
       ],
       "fields": [
         {
-          "name": "data_store_name",
-          "wire": "Data Store Name",
+          "name": "variable_name",
+          "wire": "Variable Name",
           "type": {
             "kind": "string",
             "prefix": "var_u32",
             "min_len": 1,
-            "max_len": 1000
-          }
-        },
-        {
-          "name": "property",
-          "wire": "Property",
-          "type": {
-            "kind": "string",
-            "prefix": "var_u32",
-            "min_len": 1,
-            "max_len": 1000
-          }
-        },
-        {
-          "name": "path",
-          "wire": "Path",
-          "type": {
-            "kind": "string",
-            "prefix": "var_u32",
-            "max_len": 1000
+            "max_len": 2000
           }
         },
         {
@@ -16682,16 +17064,8 @@
           }
         },
         {
-          "name": "property_update_count",
-          "wire": "Property Update Count",
-          "type": {
-            "kind": "u32le",
-            "max": 4294967294
-          }
-        },
-        {
-          "name": "path_update_count",
-          "wire": "Path Update Count",
+          "name": "update_count",
+          "wire": "Update Count",
           "type": {
             "kind": "u32le",
             "max": 4294967294
@@ -16727,8 +17101,7 @@
           "value": 2,
           "type": {
             "kind": "string",
-            "prefix": "var_u32",
-            "max_len": 5000
+            "prefix": "var_u32"
           }
         }
       ]
@@ -17029,85 +17402,6 @@
             "element": {
               "kind": "string",
               "prefix": "var_u32"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "DynamicValue",
-      "kind": "union",
-      "owner": "ClientBoundDataStore",
-      "wire": [
-        "cereal::DynamicValue"
-      ],
-      "repr": "i32le",
-      "variants": [
-        {
-          "name": "none",
-          "wire": "None",
-          "value": 0
-        },
-        {
-          "name": "bool",
-          "wire": "Bool",
-          "value": 1,
-          "type": {
-            "kind": "bool"
-          }
-        },
-        {
-          "name": "int64",
-          "wire": "Int64",
-          "value": 2,
-          "type": {
-            "kind": "i64le"
-          }
-        },
-        {
-          "name": "double",
-          "wire": "Double",
-          "value": 3,
-          "type": {
-            "kind": "f64le"
-          }
-        },
-        {
-          "name": "string",
-          "wire": "String",
-          "value": 4,
-          "type": {
-            "kind": "string",
-            "prefix": "var_u32"
-          }
-        },
-        {
-          "name": "list",
-          "wire": "List",
-          "value": 5,
-          "type": {
-            "kind": "list",
-            "prefix": "var_u32",
-            "element": {
-              "kind": "ref",
-              "ref": "DynamicValue"
-            }
-          }
-        },
-        {
-          "name": "map",
-          "wire": "Map",
-          "value": 6,
-          "type": {
-            "kind": "map",
-            "prefix": "var_u32",
-            "key": {
-              "kind": "string",
-              "prefix": "var_u32"
-            },
-            "value": {
-              "kind": "ref",
-              "ref": "DynamicValue"
             }
           }
         }
@@ -17440,6 +17734,33 @@
       ]
     },
     {
+      "name": "EasStringAttributeData",
+      "kind": "struct",
+      "owner": "ClientBoundAttributeLayerSync",
+      "wire": [
+        "EAS::StringAttributeData"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "wire": "value",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 128
+          }
+        },
+        {
+          "name": "operation",
+          "wire": "operation",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32"
+          }
+        }
+      ]
+    },
+    {
       "name": "EasTransitionSettingsData",
       "kind": "struct",
       "owner": "ClientBoundAttributeLayerSync",
@@ -17639,6 +17960,29 @@
       ]
     },
     {
+      "name": "EditorPackType",
+      "kind": "enum",
+      "owner": "ResourcePackStack",
+      "wire": [
+        "Editor::EditorPackType"
+      ],
+      "repr": "u8",
+      "values": [
+        {
+          "name": "none",
+          "value": 0
+        },
+        {
+          "name": "core",
+          "value": 1
+        },
+        {
+          "name": "annotation",
+          "value": 2
+        }
+      ]
+    },
+    {
       "name": "EditorWorldType",
       "kind": "enum",
       "owner": "StartGame",
@@ -17815,7 +18159,7 @@
     {
       "name": "EducationSharedResourceURI",
       "kind": "struct",
-      "domain": "misc",
+      "domain": "education",
       "wire": [
         "EduSharedUriResource"
       ],
@@ -17864,11 +18208,36 @@
       ]
     },
     {
-      "name": "EnchantType",
+      "name": "EnchantmentInstance",
+      "kind": "struct",
+      "owner": "PlayerEnchantOptions",
+      "wire": [
+        "EnchantmentInstance"
+      ],
+      "fields": [
+        {
+          "name": "enchant_type",
+          "wire": "Enchant Type",
+          "type": {
+            "kind": "ref",
+            "ref": "EnchantmentType"
+          }
+        },
+        {
+          "name": "enchant_level",
+          "wire": "Enchant Level",
+          "type": {
+            "kind": "u8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "EnchantmentType",
       "kind": "enum",
       "owner": "PlayerEnchantOptions",
       "wire": [
-        "Enchant::Type"
+        "EnchantmentType"
       ],
       "repr": "u8",
       "values": [
@@ -17877,19 +18246,19 @@
           "value": 0
         },
         {
-          "name": "fireprotection",
+          "name": "fire_protection",
           "value": 1
         },
         {
-          "name": "featherfalling",
+          "name": "feather_falling",
           "value": 2
         },
         {
-          "name": "blastprotection",
+          "name": "blast_protection",
           "value": 3
         },
         {
-          "name": "projectileprotection",
+          "name": "projectile_protection",
           "value": 4
         },
         {
@@ -17901,11 +18270,11 @@
           "value": 6
         },
         {
-          "name": "depthstrider",
+          "name": "depth_strider",
           "value": 7
         },
         {
-          "name": "aquaaffinity",
+          "name": "aqua_affinity",
           "value": 8
         },
         {
@@ -17917,7 +18286,7 @@
           "value": 10
         },
         {
-          "name": "baneofarthropods",
+          "name": "bane_of_arthropods",
           "value": 11
         },
         {
@@ -17925,7 +18294,7 @@
           "value": 12
         },
         {
-          "name": "fireaspect",
+          "name": "fire_aspect",
           "value": 13
         },
         {
@@ -17937,7 +18306,7 @@
           "value": 15
         },
         {
-          "name": "silktouch",
+          "name": "silk_touch",
           "value": 16
         },
         {
@@ -17965,7 +18334,7 @@
           "value": 22
         },
         {
-          "name": "luckofthesea",
+          "name": "luck_of_the_sea",
           "value": 23
         },
         {
@@ -17973,7 +18342,7 @@
           "value": 24
         },
         {
-          "name": "frostwalker",
+          "name": "frost_walker",
           "value": 25
         },
         {
@@ -17981,11 +18350,11 @@
           "value": 26
         },
         {
-          "name": "curseofbinding",
+          "name": "curse_of_binding",
           "value": 27
         },
         {
-          "name": "curseofvanishing",
+          "name": "curse_of_vanishing",
           "value": 28
         },
         {
@@ -18013,19 +18382,19 @@
           "value": 34
         },
         {
-          "name": "quickcharge",
+          "name": "quick_charge",
           "value": 35
         },
         {
-          "name": "soulspeed",
+          "name": "soul_speed",
           "value": 36
         },
         {
-          "name": "swiftsneak",
+          "name": "swift_sneak",
           "value": 37
         },
         {
-          "name": "windburst",
+          "name": "wind_burst",
           "value": 38
         },
         {
@@ -18041,37 +18410,12 @@
           "value": 41
         },
         {
-          "name": "numenchantments",
+          "name": "num_enchantments",
           "value": 42
         },
         {
-          "name": "invalidenchantment",
+          "name": "invalid_enchantment",
           "value": 43
-        }
-      ]
-    },
-    {
-      "name": "EnchantmentInstance",
-      "kind": "struct",
-      "owner": "PlayerEnchantOptions",
-      "wire": [
-        "EnchantmentInstance"
-      ],
-      "fields": [
-        {
-          "name": "enchant_type",
-          "wire": "Enchant Type",
-          "type": {
-            "kind": "ref",
-            "ref": "EnchantType"
-          }
-        },
-        {
-          "name": "enchant_level",
-          "wire": "Enchant Level",
-          "type": {
-            "kind": "u8"
-          }
         }
       ]
     },
@@ -18260,6 +18604,15 @@
           "type": {
             "kind": "ref",
             "ref": "EASColorAttributeData"
+          }
+        },
+        {
+          "name": "string",
+          "wire": "EAS::StringAttributeData",
+          "value": 3,
+          "type": {
+            "kind": "ref",
+            "ref": "EasStringAttributeData"
           }
         }
       ]
@@ -18513,7 +18866,7 @@
     {
       "name": "ExperimentData",
       "kind": "struct",
-      "domain": "experiment",
+      "domain": "misc",
       "wire": [
         "cerealizer_ExperimentsAnon::ExperimentToggle",
         "ExperimentToggle"
@@ -18762,7 +19115,7 @@
     {
       "name": "GameRule",
       "kind": "struct",
-      "domain": "game_rule",
+      "domain": "misc",
       "wire": [
         "GameRule"
       ],
@@ -19248,7 +19601,7 @@
     {
       "name": "HandSlot",
       "kind": "enum",
-      "domain": "inventory",
+      "domain": "misc",
       "wire": [
         "HandSlot"
       ],
@@ -19376,8 +19729,12 @@
           "value": 4
         },
         {
-          "name": "count",
+          "name": "game_pad_and_mouse",
           "value": 5
+        },
+        {
+          "name": "count",
+          "value": 6
         }
       ]
     },
@@ -20456,7 +20813,7 @@
           "value": 17
         },
         {
-          "name": "craft_reserved_action",
+          "name": "craft_disc_press",
           "value": 18
         },
         {
@@ -20506,8 +20863,7 @@
             "prefix": "var_u32",
             "element": {
               "kind": "string",
-              "prefix": "var_u32",
-              "max_len": 1000
+              "prefix": "var_u32"
             },
             "max_items": 256
           }
@@ -20559,8 +20915,7 @@
             "prefix": "var_u32",
             "element": {
               "kind": "string",
-              "prefix": "var_u32",
-              "max_len": 1000
+              "prefix": "var_u32"
             },
             "max_items": 256
           }
@@ -23383,7 +23738,7 @@
     {
       "name": "Mirror",
       "kind": "enum",
-      "domain": "misc",
+      "domain": "structure",
       "wire": [
         "Mirror"
       ],
@@ -23937,6 +24292,33 @@
       ]
     },
     {
+      "name": "MusicPlaybackFailureEntry",
+      "kind": "struct",
+      "owner": "ClientboundMusicPlaybackFailure",
+      "wire": [
+        "MusicPlaybackFailureEntry"
+      ],
+      "fields": [
+        {
+          "name": "state",
+          "wire": "State",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32"
+          }
+        },
+        {
+          "name": "description",
+          "wire": "Description",
+          "type": {
+            "kind": "string",
+            "prefix": "var_u32",
+            "max_len": 65536
+          }
+        }
+      ]
+    },
+    {
       "name": "NetworkItemInstanceDescriptor",
       "kind": "struct",
       "domain": "misc",
@@ -24482,7 +24864,7 @@
     {
       "name": "PassengerOfBlockArguments",
       "kind": "struct",
-      "domain": "actor",
+      "domain": "misc",
       "wire": [
         "PassengerOfBlockArguments"
       ],
@@ -24528,13 +24910,27 @@
             "kind": "ref",
             "ref": "PassengerOfBlockArgumentsEmoteType"
           }
+        },
+        {
+          "name": "block_type",
+          "wire": "BlockType",
+          "type": {
+            "kind": "u64le"
+          }
+        },
+        {
+          "name": "pack_uuid",
+          "wire": "PackUUID",
+          "type": {
+            "kind": "uuid"
+          }
         }
       ]
     },
     {
       "name": "PassengerOfBlockArgumentsEmoteType",
       "kind": "enum",
-      "domain": "actor",
+      "domain": "misc",
       "wire": [
         "PassengerOfBlockArguments::EmoteType"
       ],
@@ -24557,7 +24953,7 @@
     {
       "name": "PersonaAnimatedTextureType",
       "kind": "enum",
-      "domain": "types",
+      "domain": "skin",
       "wire": [
         "persona::AnimatedTextureType"
       ],
@@ -24584,7 +24980,7 @@
     {
       "name": "PersonaAnimationExpression",
       "kind": "enum",
-      "domain": "types",
+      "domain": "skin",
       "wire": [
         "persona::AnimationExpression"
       ],
@@ -24603,7 +24999,7 @@
     {
       "name": "PersonaArmSizeType",
       "kind": "enum",
-      "domain": "types",
+      "domain": "skin",
       "wire": [
         "SharedTypes::persona::ArmSizeType",
         "persona::ArmSize::Type"
@@ -24623,7 +25019,7 @@
     {
       "name": "PersonaPiece",
       "kind": "struct",
-      "domain": "misc",
+      "domain": "skin",
       "wire": [
         "SerializedPersonaPieceHandle"
       ],
@@ -24671,7 +25067,7 @@
     {
       "name": "PersonaPieceType",
       "kind": "enum",
-      "domain": "types",
+      "domain": "skin",
       "wire": [
         "SharedTypes::persona::PieceType",
         "persona::PieceType"
@@ -25134,7 +25530,7 @@
           "value": 37
         },
         {
-          "name": "internalupdate",
+          "name": "swap_offhand",
           "value": 38
         },
         {
@@ -25438,7 +25834,7 @@
           "value": 64
         },
         {
-          "name": "internalupdate",
+          "name": "swap_offhand",
           "value": 65
         }
       ]
@@ -26636,8 +27032,7 @@
             "prefix": "var_u32",
             "element": {
               "kind": "string",
-              "prefix": "var_u32",
-              "max_len": 128
+              "prefix": "var_u32"
             },
             "max_items": 1024
           }
@@ -26769,7 +27164,7 @@
     {
       "name": "Rotation",
       "kind": "enum",
-      "domain": "misc",
+      "domain": "structure",
       "wire": [
         "Rotation"
       ],
@@ -26796,7 +27191,7 @@
     {
       "name": "SafetyRedactableString",
       "kind": "struct",
-      "domain": "bedrock_safety",
+      "domain": "structure",
       "wire": [
         "Bedrock::Safety::RedactableString"
       ],
@@ -26920,6 +27315,29 @@
       ]
     },
     {
+      "name": "SctpRecoveryProfile",
+      "kind": "enum",
+      "owner": "NetworkSettings",
+      "wire": [
+        "SctpRecoveryProfile"
+      ],
+      "repr": "u8",
+      "values": [
+        {
+          "name": "default",
+          "value": 0
+        },
+        {
+          "name": "fast",
+          "value": 1
+        },
+        {
+          "name": "balanced",
+          "value": 2
+        }
+      ]
+    },
+    {
       "name": "SerializedAbilitiesDataSerializedLayer",
       "kind": "struct",
       "domain": "misc",
@@ -26974,7 +27392,7 @@
     {
       "name": "SerializedSkinRef",
       "kind": "struct",
-      "domain": "types",
+      "domain": "misc",
       "wire": [
         "SerializedSkinRef",
         "SerializedSkin"
@@ -27279,6 +27697,16 @@
                 "prefix": "var_u32",
                 "max_len": 50
               }
+            }
+          }
+        },
+        {
+          "name": "managed_chat",
+          "wire": "managedChat",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "bool"
             }
           }
         }
@@ -27752,7 +28180,7 @@
     {
       "name": "SkinImage",
       "kind": "struct",
-      "domain": "skin",
+      "domain": "misc",
       "wire": [
         "SkinImage"
       ],
@@ -27975,36 +28403,41 @@
       "name": "SoundDataEvent",
       "kind": "union",
       "owner": "ClientboundUpdateSoundData",
-      "repr": "u8",
+      "repr": "var_u32",
       "variants": [
         {
           "name": "stop",
-          "wire": "Stop",
+          "wire": "SoundDataEvent::Stop",
           "value": 0,
           "type": {
             "kind": "ref",
-            "ref": "SoundDataEventStop"
+            "ref": "SoundDataEventType",
+            "allowed": [
+              0
+            ]
           }
         },
         {
           "name": "set_volume",
-          "wire": "SetVolume",
+          "wire": "SoundDataEvent::SetVolume",
           "value": 1,
           "type": {
-            "kind": "f32le"
+            "kind": "ref",
+            "ref": "SoundDataEventSetVolume"
           }
         },
         {
           "name": "set_pitch",
-          "wire": "SetPitch",
+          "wire": "SoundDataEvent::SetPitch",
           "value": 2,
           "type": {
-            "kind": "f32le"
+            "kind": "ref",
+            "ref": "SoundDataEventSetPitch"
           }
         },
         {
           "name": "fade",
-          "wire": "Fade",
+          "wire": "SoundDataEvent::Fade",
           "value": 3,
           "type": {
             "kind": "ref",
@@ -28013,28 +28446,35 @@
         },
         {
           "name": "seek_to",
-          "wire": "SeekTo",
+          "wire": "SoundDataEvent::SeekTo",
           "value": 4,
           "type": {
-            "kind": "f32le"
+            "kind": "ref",
+            "ref": "SoundDataEventSeekTo"
           }
         },
         {
           "name": "pause",
-          "wire": "Pause",
+          "wire": "SoundDataEvent::Pause",
           "value": 5,
           "type": {
             "kind": "ref",
-            "ref": "SoundDataEventPause"
+            "ref": "SoundDataEventType",
+            "allowed": [
+              5
+            ]
           }
         },
         {
           "name": "resume",
-          "wire": "Resume",
+          "wire": "SoundDataEvent::Resume",
           "value": 6,
           "type": {
             "kind": "ref",
-            "ref": "SoundDataEventResume"
+            "ref": "SoundDataEventType",
+            "allowed": [
+              6
+            ]
           }
         }
       ]
@@ -28047,6 +28487,17 @@
         "SoundDataEvent::Fade"
       ],
       "fields": [
+        {
+          "name": "type",
+          "wire": "Type",
+          "type": {
+            "kind": "ref",
+            "ref": "SoundDataEventType",
+            "allowed": [
+              3
+            ]
+          }
+        },
         {
           "name": "duration",
           "wire": "Duration",
@@ -28064,27 +28515,126 @@
       ]
     },
     {
-      "name": "SoundDataEventPause",
+      "name": "SoundDataEventSeekTo",
       "kind": "struct",
       "owner": "ClientboundUpdateSoundData",
       "wire": [
-        "SoundDataEvent::Pause"
+        "SoundDataEvent::SeekTo"
+      ],
+      "fields": [
+        {
+          "name": "type",
+          "wire": "Type",
+          "type": {
+            "kind": "ref",
+            "ref": "SoundDataEventType",
+            "allowed": [
+              4
+            ]
+          }
+        },
+        {
+          "name": "seconds",
+          "wire": "Seconds",
+          "type": {
+            "kind": "f32le"
+          }
+        }
       ]
     },
     {
-      "name": "SoundDataEventResume",
+      "name": "SoundDataEventSetPitch",
       "kind": "struct",
       "owner": "ClientboundUpdateSoundData",
       "wire": [
-        "SoundDataEvent::Resume"
+        "SoundDataEvent::SetPitch"
+      ],
+      "fields": [
+        {
+          "name": "type",
+          "wire": "Type",
+          "type": {
+            "kind": "ref",
+            "ref": "SoundDataEventType",
+            "allowed": [
+              2
+            ]
+          }
+        },
+        {
+          "name": "pitch",
+          "wire": "Pitch",
+          "type": {
+            "kind": "f32le"
+          }
+        }
       ]
     },
     {
-      "name": "SoundDataEventStop",
+      "name": "SoundDataEventSetVolume",
       "kind": "struct",
       "owner": "ClientboundUpdateSoundData",
       "wire": [
-        "SoundDataEvent::Stop"
+        "SoundDataEvent::SetVolume"
+      ],
+      "fields": [
+        {
+          "name": "type",
+          "wire": "Type",
+          "type": {
+            "kind": "ref",
+            "ref": "SoundDataEventType",
+            "allowed": [
+              1
+            ]
+          }
+        },
+        {
+          "name": "volume",
+          "wire": "Volume",
+          "type": {
+            "kind": "f32le"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SoundDataEventType",
+      "kind": "enum",
+      "owner": "ClientboundUpdateSoundData",
+      "wire": [
+        "SoundDataEventType"
+      ],
+      "repr": "u8",
+      "values": [
+        {
+          "name": "stop",
+          "value": 0
+        },
+        {
+          "name": "set_volume",
+          "value": 1
+        },
+        {
+          "name": "set_pitch",
+          "value": 2
+        },
+        {
+          "name": "fade",
+          "value": 3
+        },
+        {
+          "name": "seek_to",
+          "value": 4
+        },
+        {
+          "name": "pause",
+          "value": 5
+        },
+        {
+          "name": "resume",
+          "value": 6
+        }
       ]
     },
     {
@@ -29419,6 +29969,13 @@
             },
             "max_items": 4
           }
+        },
+        {
+          "name": "queue",
+          "wire": "Queue?",
+          "type": {
+            "kind": "bool"
+          }
         }
       ]
     },
@@ -29697,6 +30254,89 @@
             "kind": "optional",
             "value": {
               "kind": "i32le"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "TransferPlayerUiOptions",
+      "kind": "struct",
+      "owner": "Transfer",
+      "wire": [
+        "TransferPlayerUIOptions"
+      ],
+      "fields": [
+        {
+          "name": "title_text",
+          "wire": "TitleText",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32"
+            }
+          }
+        },
+        {
+          "name": "body_text",
+          "wire": "BodyText",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32"
+            }
+          }
+        },
+        {
+          "name": "title_visible",
+          "wire": "TitleVisible",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "bool"
+            }
+          }
+        },
+        {
+          "name": "body_visible",
+          "wire": "BodyVisible",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "bool"
+            }
+          }
+        },
+        {
+          "name": "cancel_button_text",
+          "wire": "CancelButtonText",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "string",
+              "prefix": "var_u32"
+            }
+          }
+        },
+        {
+          "name": "cancel_button_visible",
+          "wire": "CancelButtonVisible",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "bool"
+            }
+          }
+        },
+        {
+          "name": "cancel_button_delay_seconds",
+          "wire": "CancelButtonDelaySeconds",
+          "type": {
+            "kind": "optional",
+            "value": {
+              "kind": "f32le"
             }
           }
         }
@@ -29990,6 +30630,72 @@
         {
           "name": "default",
           "value": 4
+        }
+      ]
+    },
+    {
+      "name": "VirtualContainerCloseCause",
+      "kind": "enum",
+      "owner": "VirtualContainerClose",
+      "wire": [
+        "VirtualContainerCloseCause"
+      ],
+      "repr": "u8",
+      "values": [
+        {
+          "name": "unknown",
+          "value": 0
+        },
+        {
+          "name": "user_closed",
+          "value": 1
+        },
+        {
+          "name": "server_requested",
+          "value": 2
+        },
+        {
+          "name": "user_busy",
+          "value": 3
+        },
+        {
+          "name": "client_not_ready",
+          "value": 4
+        },
+        {
+          "name": "invalid_contents",
+          "value": 5
+        },
+        {
+          "name": "ui_creation_failed",
+          "value": 6
+        },
+        {
+          "name": "ui_cancelled",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "name": "VirtualContainerCloseKind",
+      "kind": "enum",
+      "owner": "VirtualContainerClose",
+      "wire": [
+        "VirtualContainerCloseKind"
+      ],
+      "repr": "u8",
+      "values": [
+        {
+          "name": "request",
+          "value": 0
+        },
+        {
+          "name": "closed",
+          "value": 1
+        },
+        {
+          "name": "confirmed",
+          "value": 2
         }
       ]
     },

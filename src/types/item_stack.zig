@@ -150,18 +150,18 @@ pub const CraftCreativeStackRequestAction = struct {
 /// Wire type `ItemStackRequestCereal::CraftDiscPressActionData`.
 pub const CraftDiscPressStackRequestAction = struct {
     action_type: ItemStackRequestActionType,
-    reserved_id: []const u8,
+    track_sound_event_id: []const u8,
     num_crafts: u8,
 
     pub fn decode(r: *Reader) DecodeError!CraftDiscPressStackRequestAction {
         var value: CraftDiscPressStackRequestAction = undefined;
         value.action_type = try ItemStackRequestActionType.decode(r);
         switch (value.action_type) {
-            .craft_reserved_action => {},
+            .craft_disc_press => {},
             else => return error.InvalidValue,
         }
-        value.reserved_id = try r.readString();
-        if (value.reserved_id.len > 256) return codec.failure.invalid("CraftDiscPressStackRequestAction.reserved_id", value.reserved_id.len, 256);
+        value.track_sound_event_id = try r.readString();
+        if (value.track_sound_event_id.len > 256) return codec.failure.invalid("CraftDiscPressStackRequestAction.track_sound_event_id", value.track_sound_event_id.len, 256);
         value.num_crafts = try r.readU8();
         if (value.num_crafts < 1) return error.InvalidValue;
         return value;
@@ -169,12 +169,12 @@ pub const CraftDiscPressStackRequestAction = struct {
 
     pub fn encode(self: CraftDiscPressStackRequestAction, w: anytype) EncodeError!void {
         switch (self.action_type) {
-            .craft_reserved_action => {},
+            .craft_disc_press => {},
             else => return error.InvalidValue,
         }
         try self.action_type.encode(w);
-        if (self.reserved_id.len > 256) return codec.failure.invalid("CraftDiscPressStackRequestAction.reserved_id", self.reserved_id.len, 256);
-        try w.writeString(self.reserved_id);
+        if (self.track_sound_event_id.len > 256) return codec.failure.invalid("CraftDiscPressStackRequestAction.track_sound_event_id", self.track_sound_event_id.len, 256);
+        try w.writeString(self.track_sound_event_id);
         if (self.num_crafts < 1) return error.InvalidValue;
         try w.writeU8(self.num_crafts);
     }
@@ -390,7 +390,7 @@ pub const ItemStackRequestActionType = enum(u8) {
     craftrecipeoptional = 15,
     craftrepairanddisenchant = 16,
     craftloom = 17,
-    craft_reserved_action = 18,
+    craft_disc_press = 18,
     craftnonimplemented = 19,
     craftresults = 20,
     _,

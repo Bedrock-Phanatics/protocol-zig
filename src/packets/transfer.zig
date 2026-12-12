@@ -12,6 +12,7 @@ pub const Packet = struct {
     server_port: u16,
     reload_world: bool,
     gatherings_configuration: ?types.GatheringJoinInfo,
+    server_transfer_settings: ?TransferPlayerUiOptions,
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
@@ -19,6 +20,7 @@ pub const Packet = struct {
         value.server_port = try r.readU16();
         value.reload_world = try r.readBool();
         value.gatherings_configuration = if (try r.readBool()) try types.GatheringJoinInfo.decode(r) else null;
+        value.server_transfer_settings = if (try r.readBool()) try TransferPlayerUiOptions.decode(r) else null;
         return value;
     }
 
@@ -29,6 +31,64 @@ pub const Packet = struct {
         try w.writeBool(self.gatherings_configuration != null);
         if (self.gatherings_configuration) |present| {
             try present.encode(w);
+        }
+        try w.writeBool(self.server_transfer_settings != null);
+        if (self.server_transfer_settings) |present| {
+            try present.encode(w);
+        }
+    }
+};
+
+/// Wire type `TransferPlayerUIOptions`.
+pub const TransferPlayerUiOptions = struct {
+    title_text: ?[]const u8,
+    body_text: ?[]const u8,
+    title_visible: ?bool,
+    body_visible: ?bool,
+    cancel_button_text: ?[]const u8,
+    cancel_button_visible: ?bool,
+    cancel_button_delay_seconds: ?f32,
+
+    pub fn decode(r: *Reader) DecodeError!TransferPlayerUiOptions {
+        var value: TransferPlayerUiOptions = undefined;
+        value.title_text = if (try r.readBool()) try r.readString() else null;
+        value.body_text = if (try r.readBool()) try r.readString() else null;
+        value.title_visible = if (try r.readBool()) try r.readBool() else null;
+        value.body_visible = if (try r.readBool()) try r.readBool() else null;
+        value.cancel_button_text = if (try r.readBool()) try r.readString() else null;
+        value.cancel_button_visible = if (try r.readBool()) try r.readBool() else null;
+        value.cancel_button_delay_seconds = if (try r.readBool()) try r.readF32() else null;
+        return value;
+    }
+
+    pub fn encode(self: TransferPlayerUiOptions, w: anytype) EncodeError!void {
+        try w.writeBool(self.title_text != null);
+        if (self.title_text) |present| {
+            try w.writeString(present);
+        }
+        try w.writeBool(self.body_text != null);
+        if (self.body_text) |present| {
+            try w.writeString(present);
+        }
+        try w.writeBool(self.title_visible != null);
+        if (self.title_visible) |present| {
+            try w.writeBool(present);
+        }
+        try w.writeBool(self.body_visible != null);
+        if (self.body_visible) |present| {
+            try w.writeBool(present);
+        }
+        try w.writeBool(self.cancel_button_text != null);
+        if (self.cancel_button_text) |present| {
+            try w.writeString(present);
+        }
+        try w.writeBool(self.cancel_button_visible != null);
+        if (self.cancel_button_visible) |present| {
+            try w.writeBool(present);
+        }
+        try w.writeBool(self.cancel_button_delay_seconds != null);
+        if (self.cancel_button_delay_seconds) |present| {
+            try w.writeF32(present);
         }
     }
 };

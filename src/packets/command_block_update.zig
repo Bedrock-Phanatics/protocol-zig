@@ -16,6 +16,7 @@ pub const Packet = struct {
     track_output: bool,
     tick_delay: i32,
     execute_on_first_tick: bool,
+    last_output_is_raw_message: bool,
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
@@ -27,6 +28,7 @@ pub const Packet = struct {
         value.track_output = try r.readBool();
         value.tick_delay = try r.readI32();
         value.execute_on_first_tick = try r.readBool();
+        value.last_output_is_raw_message = try r.readBool();
         return value;
     }
 
@@ -39,6 +41,7 @@ pub const Packet = struct {
         try w.writeBool(self.track_output);
         try w.writeI32(self.tick_delay);
         try w.writeBool(self.execute_on_first_tick);
+        try w.writeBool(self.last_output_is_raw_message);
     }
 };
 

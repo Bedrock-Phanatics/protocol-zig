@@ -14,12 +14,14 @@ pub const Packet = struct {
         var value: Packet = undefined;
         value.removed_containers = blk: {
             const count = try r.readCount(.var_u32);
+            if (count > 1000) return codec.failure.invalid("ContainerRegistryCleanup.removed_containers", count, 1000);
             break :blk try codec.List(types.FullContainerName, types.FullContainerName).decode(r, count);
         };
         return value;
     }
 
     pub fn encode(self: Packet, w: anytype) EncodeError!void {
+        if (self.removed_containers.len > 1000) return codec.failure.invalid("ContainerRegistryCleanup.removed_containers", self.removed_containers.len, 1000);
         try w.writeCount(.var_u32, self.removed_containers.len);
         try self.removed_containers.encode(w);
     }

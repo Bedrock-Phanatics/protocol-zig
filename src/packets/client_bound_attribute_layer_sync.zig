@@ -316,6 +316,26 @@ pub const EasNoiseTransitionSettingsData = struct {
     }
 };
 
+/// Wire type `EAS::StringAttributeData`.
+pub const EasStringAttributeData = struct {
+    value: []const u8,
+    operation: []const u8,
+
+    pub fn decode(r: *Reader) DecodeError!EasStringAttributeData {
+        var value: EasStringAttributeData = undefined;
+        value.value = try r.readString();
+        if (value.value.len > 128) return codec.failure.invalid("EasStringAttributeData.value", value.value.len, 128);
+        value.operation = try r.readString();
+        return value;
+    }
+
+    pub fn encode(self: EasStringAttributeData, w: anytype) EncodeError!void {
+        if (self.value.len > 128) return codec.failure.invalid("EasStringAttributeData.value", self.value.len, 128);
+        try w.writeString(self.value);
+        try w.writeString(self.operation);
+    }
+};
+
 /// Wire type `EAS::TransitionSettingsData`.
 pub const EasTransitionSettingsData = struct {
     total_transition_ticks: u32,
@@ -420,12 +440,14 @@ pub const EnvironmentAttributeValue = union(enum(u32)) {
     bool: EASBoolAttributeData,
     float: EASFloatAttributeData,
     color: EASColorAttributeData,
+    string: EasStringAttributeData,
 
     pub fn decode(r: *Reader) DecodeError!EnvironmentAttributeValue {
         switch (try r.readVarU32()) {
             0 => return .{ .bool = try EASBoolAttributeData.decode(r) },
             1 => return .{ .float = try EASFloatAttributeData.decode(r) },
             2 => return .{ .color = try EASColorAttributeData.decode(r) },
+            3 => return .{ .string = try EasStringAttributeData.decode(r) },
             else => return error.InvalidEnum,
         }
     }
@@ -440,6 +462,9 @@ pub const EnvironmentAttributeValue = union(enum(u32)) {
                 try value.encode(w);
             },
             .color => |value| {
+                try value.encode(w);
+            },
+            .string => |value| {
                 try value.encode(w);
             },
         }
@@ -489,7 +514,7 @@ pub const NoiseTransitionEnvironmentAttribute = struct {
 pub const RemoveEnvironmentAttributes = struct {
     attribute_layer_name: []const u8,
     attribute_layer_dimension: i32,
-    attributes: codec.List([]const u8, RemoveEnvironmentAttributesAttributesItemCodec),
+    attributes: codec.List([]const u8, codec.Prim(.string)),
 
     pub fn decode(r: *Reader) DecodeError!RemoveEnvironmentAttributes {
         var value: RemoveEnvironmentAttributes = undefined;
@@ -499,7 +524,7 @@ pub const RemoveEnvironmentAttributes = struct {
         value.attributes = blk: {
             const count = try r.readCount(.var_u32);
             if (count > 1024) return codec.failure.invalid("RemoveEnvironmentAttributes.attributes", count, 1024);
-            break :blk try codec.List([]const u8, RemoveEnvironmentAttributesAttributesItemCodec).decode(r, count);
+            break :blk try codec.List([]const u8, codec.Prim(.string)).decode(r, count);
         };
         return value;
     }
@@ -532,19 +557,5 @@ pub const TransitionEnvironmentAttribute = struct {
         try self.from_attribute.encode(w);
         try self.to_attribute.encode(w);
         try self.settings.encode(w);
-    }
-};
-
-const RemoveEnvironmentAttributesAttributesItemCodec = struct {
-    pub fn decode(r: *Reader) DecodeError![]const u8 {
-        var value: []const u8 = undefined;
-        value = try r.readString();
-        if (value.len > 128) return codec.failure.invalid("NoiseTransitionEnvironmentAttribute.settings", value.len, 128);
-        return value;
-    }
-
-    pub fn encode(value: []const u8, w: anytype) EncodeError!void {
-        if (value.len > 128) return codec.failure.invalid("NoiseTransitionEnvironmentAttribute.settings", value.len, 128);
-        try w.writeString(value);
     }
 };

@@ -12,7 +12,7 @@ pub const Packet = struct {
     texture_pack_list: codec.List(StackResourcePack, StackResourcePack),
     base_game_version: []const u8,
     experiments: types.Experiments,
-    include_editor_packs: bool,
+    editor_pack_types: EditorPackType,
 
     pub fn decode(r: *Reader) DecodeError!Packet {
         var value: Packet = undefined;
@@ -24,7 +24,7 @@ pub const Packet = struct {
         };
         value.base_game_version = try r.readString();
         value.experiments = try types.Experiments.decode(r);
-        value.include_editor_packs = try r.readBool();
+        value.editor_pack_types = try EditorPackType.decode(r);
         return value;
     }
 
@@ -35,7 +35,23 @@ pub const Packet = struct {
         try self.texture_pack_list.encode(w);
         try w.writeString(self.base_game_version);
         try self.experiments.encode(w);
-        try w.writeBool(self.include_editor_packs);
+        try self.editor_pack_types.encode(w);
+    }
+};
+
+/// Wire type `Editor::EditorPackType`.
+pub const EditorPackType = enum(u8) {
+    none = 0,
+    core = 1,
+    annotation = 2,
+    _,
+
+    pub fn decode(r: *Reader) DecodeError!EditorPackType {
+        return @fromBackingInt(@intCast(try r.readU8()));
+    }
+
+    pub fn encode(self: EditorPackType, w: anytype) EncodeError!void {
+        try w.writeU8(@backingInt(self));
     }
 };
 
